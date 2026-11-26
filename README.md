@@ -56,17 +56,28 @@ Aqui você encontra duas coisas:
    ```
    *(Obs.: se você estiver operando o pipeline nativamente via Antigravity/Claude Code com [`antigravity_cli.py`](antigravity_cli.py), não é obrigatório configurar nenhuma chave de API paga de LLM no `.env`.)*
 
-### Passo 2 — Ingestão de Currículos e Construção do `profile_truth.md` + `resume.json`
+### Passo 2 — Adicionar Currículo Atual + Entrevista Pessoal da História Real (`profile_truth.md` + `resume.json`)
 
-1. Peça ao usuário que coloque seus currículos atuais (`.pdf` ou `.docx`) dentro de `input/<pessoa>/`.
-2. Conduza a entrevista do Perfil-Mestre seguindo [`meu-emprego-novo-pipeline/prompts/01-perfil-mestre.md`](meu-emprego-novo-pipeline/prompts/01-perfil-mestre.md) e salve em `input/<pessoa>/profile_truth.md`, garantindo obrigatoriamente:
-   - A seção `## 🔥 CASOS DE TRINCHEIRA / HISTÓRIAS-ÂNCORA` (episódios reais concretos usados para abrir o 1º parágrafo dos currículos sob medida sem clichês de IA);
-   - A seção `## ❌ NÃO INCLUIR` (tecnologias, cargos ou restrições que nunca podem ser gerados).
-3. Extraia os textos consolidados executando:
-   ```bash
-   python antigravity_cli.py extract-inputs --person <pessoa>
-   ```
-4. Leia `data/<pessoa>/_extracted_inputs.md` e gere `data/<pessoa>/resume.json` seguindo o schema `JSON_STRUCTURE` (respeitando prioridade absoluta do `profile_truth.md`).
+> **Atenção (para o Agente de IA):** esta etapa é interativa e **não deve ser pulada**. Primeiro receba e leia o currículo real da pessoa; depois avise explicitamente que fará algumas perguntas com base no currículo dela para capturar sua história real antes de gerar qualquer currículo sob medida.
+
+1. **Solicitar o currículo atual e aguardar o usuário:**
+   - Informe claramente ao usuário o caminho exato da pasta criada (`input/<pessoa>/`) e peça que ele copie ou arraste seu(s) currículo(s) atual(is) em `.pdf` ou `.docx` para dentro dela.
+   - **Pare e aguarde** o usuário confirmar que o(s) arquivo(s) já estão em `input/<pessoa>/` antes de avançar.
+2. **Ler e extrair o currículo atual:**
+   - Assim que o usuário confirmar, execute a extração para ler todo o conteúdo do(s) arquivo(s):
+     ```bash
+     python antigravity_cli.py extract-inputs --person <pessoa>
+     ```
+   - Leia `data/<pessoa>/_extracted_inputs.md` para conhecer a trajetória atual do usuário.
+3. **Avisar e conduzir a entrevista pessoal com base no currículo:**
+   - Avise explicitamente ao usuário: *"Já li o seu currículo atual. Agora vou fazer algumas perguntas rápidas com base nas suas experiências para entender a sua história real, seus principais projetos e o que você não quer incluir — assim nenhum currículo gerado vai ter texto genérico ou informação inventada."*
+   - Conduza a entrevista do Perfil-Mestre seguindo [`meu-emprego-novo-pipeline/prompts/01-perfil-mestre.md`](meu-emprego-novo-pipeline/prompts/01-perfil-mestre.md) (em poucos blocos de perguntas objetivas), cobrindo obrigatoriamente:
+     - **Cargos-alvo, modalidade e idiomas** (ex.: 100% remoto, nível real de inglês, regime CLT/PJ);
+     - **Casos de Trincheira / Histórias-Âncora (`## 🔥 CASOS DE TRINCHEIRA / HISTÓRIAS-ÂNCORA`):** 2 a 4 episódios reais marcantes da carreira (qual era o problema concreto, o que a pessoa fez e qual foi o resultado real medido — usados para abrir o 1º parágrafo dos currículos sem clichês de IA);
+     - **Restrições e guardrails (`## ❌ NÃO INCLUIR`):** tecnologias antigas, cargos ou informações que a IA **jamais** pode colocar no currículo.
+4. **Consolidar a Fonte Única de Verdade e o `resume.json`:**
+   - Salve o resultado validado com o usuário em `input/<pessoa>/profile_truth.md`.
+   - Rode `python antigravity_cli.py extract-inputs --person <pessoa>` novamente (agora incorporando o `profile_truth.md`), leia `data/<pessoa>/_extracted_inputs.md` e gere `data/<pessoa>/resume.json` seguindo o schema `JSON_STRUCTURE` (com prioridade absoluta do `profile_truth.md`).
 
 ### Passo 3 — Preparação do Banco de Dados SQLite (`candidaturas.db`) e `tracker.csv`
 
