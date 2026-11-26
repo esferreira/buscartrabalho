@@ -28,6 +28,11 @@ Aqui você encontra duas coisas:
 
 ## 🤖 Guia Rápido para Agentes de IA (Onboarding Automático Pós-Clone, Painel Web ATS, Gmail & Busca de Vagas)
 
+> **Resumo Técnico Rápido (Antes de Começar):**
+> - **Zero API Key paga obrigatória:** usando este projeto com seu assistente de IA (Antigravity, Claude Code, Cursor, Copilot, etc.) + [`antigravity_cli.py`](antigravity_cli.py), você **não precisa configurar nenhuma chave de API paga** (OpenAI, Anthropic, Gemini ou Bedrock só são exigidas na Trilha B legada via `main.py`). A única credencial opcional é a **Senha de App gratuita do Gmail (IMAP)** para sincronizar retornos no painel.
+> - **Banco SQLite criado automaticamente:** o arquivo `candidaturas.db` nunca vai para o Git; ao rodar o painel pela primeira vez, `init_db()` cria o banco limpo automaticamente na pasta local ignorada `meu-emprego-novo-pipeline/privado/`.
+> - **Busca de vagas sem scraper frágil:** não há robô de scraping quebrando por mudança de HTML. O próprio agente de IA combina **busca web + endpoints/páginas públicas de ATS** (Remotar, Greenhouse, Lever, InHire, Sólides, Quickin, Gupy), valida cada link individual ao vivo (`HTTP 200` / vaga aberta) e aplica a **quarentena determinística de 30 dias** via `antigravity_cli.py quarantine --validate-search`.
+
 > **Para quem clonou este repositório:** você não precisa configurar nada no braço. Abra esta pasta no seu assistente de código com IA (Antigravity, Claude Code, Cursor, Copilot, etc.) e peça:
 >
 > ***"Leia o `README.md` e execute todo o onboarding deste projeto para mim: crie minhas pastas locais, prepare o banco de dados, configure o `.bat` do painel HTML, me ajude a conectar meu Gmail e me oriente na busca de vagas."***
