@@ -1,5 +1,6 @@
 import json
 import os
+from xml.sax.saxutils import escape as _xml_esc
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm
 from reportlab.lib import colors
@@ -102,8 +103,8 @@ def generate_pdf(json_path: str, pdf_path: str):
     usable_w = PAGE_W - 2 * MARGIN_H
 
     # ── Header ──────────────────────────────────────────────────────────
-    story.append(Paragraph(basics.get("name", ""), S["name"]))
-    story.append(Paragraph(basics.get("label", ""), S["label"]))
+    story.append(Paragraph(_xml_esc(basics.get("name", "")), S["name"]))
+    story.append(Paragraph(_xml_esc(basics.get("label", "")), S["label"]))
 
     loc = basics.get("location", {})
     city = loc.get("city", "")
@@ -118,7 +119,7 @@ def generate_pdf(json_path: str, pdf_path: str):
         location_str,
         linkedin,
     ]
-    story.append(Paragraph("  |  ".join(p for p in contact_parts if p), S["contact"]))
+    story.append(Paragraph("  |  ".join(_xml_esc(p) for p in contact_parts if p), S["contact"]))
     story.append(Spacer(1, 4))
 
     # ── Summary ─────────────────────────────────────────────────────────
@@ -126,7 +127,7 @@ def generate_pdf(json_path: str, pdf_path: str):
     if summary:
         story.append(Paragraph("PROFESSIONAL SUMMARY" if english else "RESUMO PROFISSIONAL", S["section"]))
         story.append(_hr())
-        story.append(Paragraph(summary, S["summary"]))
+        story.append(Paragraph(_xml_esc(summary), S["summary"]))
 
     # ── Skills ──────────────────────────────────────────────────────────
     skills = data.get("skills", [])
@@ -136,8 +137,8 @@ def generate_pdf(json_path: str, pdf_path: str):
         col_w = usable_w / 2
         pairs = []
         for skill in skills:
-            name = skill.get("name", "")
-            kws  = ", ".join(skill.get("keywords", []))
+            name = _xml_esc(skill.get("name", ""))
+            kws  = _xml_esc(", ".join(skill.get("keywords", [])))
             pairs.append([
                 Paragraph(f"<b>{name}:</b>", S["skill_k"]),
                 Paragraph(kws, S["skill_v"]),
@@ -171,8 +172,8 @@ def generate_pdf(json_path: str, pdf_path: str):
             period = f"{start} – {end}" if start else end
 
             header = Table(
-                [[Paragraph(job.get("name",""), S["job_co"]),
-                  Paragraph(period, ParagraphStyle("per", fontSize=8,
+                [[Paragraph(_xml_esc(job.get("name","")), S["job_co"]),
+                  Paragraph(_xml_esc(period), ParagraphStyle("per", fontSize=8,
                       fontName="Helvetica", textColor=LIGHT, leading=10, alignment=TA_RIGHT))]],
                 colWidths=[usable_w * 0.65, usable_w * 0.35],
             )
@@ -185,9 +186,9 @@ def generate_pdf(json_path: str, pdf_path: str):
             ]))
             header.keepWithNext = True
             story.append(header)
-            story.append(Paragraph(job.get("position",""), S["job_pos"]))
+            story.append(Paragraph(_xml_esc(job.get("position","")), S["job_pos"]))
             for h in job.get("highlights", []):
-                story.append(Paragraph(f"• {h}", S["bullet"]))
+                story.append(Paragraph(f"• {_xml_esc(h)}", S["bullet"]))
             story.append(Spacer(1, 3))
 
     # ── Education ────────────────────────────────────────────────────────
@@ -197,10 +198,10 @@ def generate_pdf(json_path: str, pdf_path: str):
         story.append(_hr())
         for edu in education:
             end = _fmt_date(edu.get("endDate", ""), language)
-            label = f"{edu.get('studyType','')} {'in' if english else 'em'} {edu.get('area','')}"
-            row_text = f"<b>{edu.get('institution','')}</b> — {label}"
+            label = f"{_xml_esc(edu.get('studyType',''))} {'in' if english else 'em'} {_xml_esc(edu.get('area',''))}"
+            row_text = f"<b>{_xml_esc(edu.get('institution',''))}</b> — {label}"
             if end:
-                row_text += f"  <font color='#888888'>{end}</font>"
+                row_text += f"  <font color='#888888'>{_xml_esc(end)}</font>"
             story.append(Paragraph(row_text, S["edu"]))
         story.append(Spacer(1, 2))
 
@@ -211,7 +212,7 @@ def generate_pdf(json_path: str, pdf_path: str):
         story.append(_hr())
         for proj in projects:
             story.append(Paragraph(
-                f"<b>{proj.get('name','')}</b> — {proj.get('description','')}",
+                f"<b>{_xml_esc(proj.get('name',''))}</b> — {_xml_esc(proj.get('description',''))}",
                 S["proj"]
             ))
         story.append(Spacer(1, 2))
@@ -222,9 +223,9 @@ def generate_pdf(json_path: str, pdf_path: str):
         story.append(Paragraph("CERTIFICATIONS" if english else "CERTIFICAÇÕES", S["section"]))
         story.append(_hr())
         for cert in certs:
-            date_str = cert.get("date", "")
+            date_str = _xml_esc(cert.get("date", ""))
             story.append(Paragraph(
-                f"• <b>{cert.get('name','')}</b>"
+                f"• <b>{_xml_esc(cert.get('name',''))}</b>"
                 + (f"  <font color='#888888'>({date_str})</font>" if date_str else ""),
                 S["cert"]
             ))
@@ -232,7 +233,7 @@ def generate_pdf(json_path: str, pdf_path: str):
     if data.get("languages"):
         story.append(Paragraph("LANGUAGES" if english else "IDIOMAS", S["section"]))
         story.append(_hr())
-        story.append(Paragraph(" | ".join(f"{x['language']}: {x['fluency']}" for x in data["languages"]), S["edu"]))
+        story.append(Paragraph(" | ".join(f"{_xml_esc(x['language'])}: {_xml_esc(x['fluency'])}" for x in data["languages"]), S["edu"]))
     doc.build(story)
     print(f"PDF gerado: {pdf_path}")
     return pdf_path

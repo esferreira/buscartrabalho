@@ -17,6 +17,7 @@ Aqui você encontra duas coisas:
 
 ## Sumário
 
+0. [🤖 Guia Rápido para Agentes de IA (Onboarding Automático Pós-Clone, Painel Web ATS, Gmail & Busca de Vagas)](#-guia-rápido-para-agentes-de-ia-onboarding-automático-pós-clone-painel-web-ats-gmail--busca-de-vagas)
 1. [O método em uma página](#1-o-método-em-uma-página)
 2. [Escolha a sua trilha](#2-escolha-a-sua-trilha)
 3. [Três cuidados antes de começar](#3-três-cuidados-antes-de-começar)
@@ -24,6 +25,125 @@ Aqui você encontra duas coisas:
 5. [Trilha B: automatizar o currículo com a CLI](#5-trilha-b-automatizar-o-currículo-com-a-cli)
 6. [Mapa do repositório](#6-mapa-do-repositório)
 7. [Contribuindo e licença](#7-contribuindo-e-licença)
+
+## 🤖 Guia Rápido para Agentes de IA (Onboarding Automático Pós-Clone, Painel Web ATS, Gmail & Busca de Vagas)
+
+> **Para quem clonou este repositório:** você não precisa configurar nada no braço. Abra esta pasta no seu assistente de código com IA (Antigravity, Claude Code, Cursor, Copilot, etc.) e peça:
+>
+> ***"Leia o `README.md` e execute todo o onboarding deste projeto para mim: crie minhas pastas locais, prepare o banco de dados, configure o `.bat` do painel HTML, me ajude a conectar meu Gmail e me oriente na busca de vagas."***
+>
+> **Para o Agente de IA:** execute os 6 passos abaixo na ordem, interagindo com o usuário apenas onde for solicitada decisão pessoal ou credencial privada. Nunca versione dados reais do usuário (`input/`, `data/`, `outputs/`, `meu-emprego-novo-pipeline/privado/`, `.env`, `*.db` já estão protegidos no `.gitignore`).
+
+### Passo 1 — Configuração Local Pós-Clone e Estrutura de Pastas
+
+1. Pergunte ao usuário:
+   - Seu identificador sem espaços (`<pessoa>`, ex.: `maria_silva`);
+   - Seu nome completo para exibição e assinatura no painel (`CANDIDATE_NAME`).
+2. Crie o `.env` na raiz a partir do `.env.example` (sem sobrescrever se já existir) e defina `PERSON=<pessoa>` e `CANDIDATE_NAME=<Nome Completo>`.
+3. Crie as pastas locais ignoradas pelo Git:
+   ```powershell
+   mkdir input\<pessoa>, data\<pessoa>\job_profiles, outputs\<pessoa>\prontos_para_envio, meu-emprego-novo-pipeline\privado\vagas
+   ```
+4. Instale as dependências Python (em `.venv` ou ambiente local):
+   ```bash
+   pip install -r requirements.txt
+   pip install fastapi uvicorn pymupdf python-docx reportlab
+   ```
+   *(Obs.: se você estiver operando o pipeline nativamente via Antigravity/Claude Code com [`antigravity_cli.py`](antigravity_cli.py), não é obrigatório configurar nenhuma chave de API paga de LLM no `.env`.)*
+
+### Passo 2 — Ingestão de Currículos e Construção do `profile_truth.md` + `resume.json`
+
+1. Peça ao usuário que coloque seus currículos atuais (`.pdf` ou `.docx`) dentro de `input/<pessoa>/`.
+2. Conduza a entrevista do Perfil-Mestre seguindo [`meu-emprego-novo-pipeline/prompts/01-perfil-mestre.md`](meu-emprego-novo-pipeline/prompts/01-perfil-mestre.md) e salve em `input/<pessoa>/profile_truth.md`, garantindo obrigatoriamente:
+   - A seção `## 🔥 CASOS DE TRINCHEIRA / HISTÓRIAS-ÂNCORA` (episódios reais concretos usados para abrir o 1º parágrafo dos currículos sob medida sem clichês de IA);
+   - A seção `## ❌ NÃO INCLUIR` (tecnologias, cargos ou restrições que nunca podem ser gerados).
+3. Extraia os textos consolidados executando:
+   ```bash
+   python antigravity_cli.py extract-inputs --person <pessoa>
+   ```
+4. Leia `data/<pessoa>/_extracted_inputs.md` e gere `data/<pessoa>/resume.json` seguindo o schema `JSON_STRUCTURE` (respeitando prioridade absoluta do `profile_truth.md`).
+
+### Passo 3 — Preparação do Banco de Dados SQLite (`candidaturas.db`) e `tracker.csv`
+
+1. Se `meu-emprego-novo-pipeline/privado/tracker.csv` ainda não existir, copie o modelo limpo [`meu-emprego-novo-pipeline/templates/tracker.csv`](meu-emprego-novo-pipeline/templates/tracker.csv) para `meu-emprego-novo-pipeline/privado/tracker.csv`.
+2. Inicialize o banco de dados SQLite local (`meu-emprego-novo-pipeline/privado/candidaturas.db`) e sincronize as tabelas executando:
+   ```bash
+   python -c "from webapp_gestao.app import init_db; init_db()"
+   ```
+3. Confirme que o banco foi criado em `meu-emprego-novo-pipeline/privado/candidaturas.db` e que o painel carrega o nome do candidato dinamicamente via `.env` / `data/<pessoa>/resume.json`.
+
+### Passo 4 — Geração/Execução do `.bat` para Iniciar o Painel Web HTML (`http://127.0.0.1:8765`)
+
+O repositório já inclui [`iniciar_gestao_candidaturas.bat`](iniciar_gestao_candidaturas.bat) (para Windows), que encerra instâncias antigas na porta `8765`, abre `http://127.0.0.1:8765` no navegador padrão e inicia o servidor FastAPI [`webapp_gestao/app.py`](webapp_gestao/app.py) servindo [`webapp_gestao/index.html`](webapp_gestao/index.html).
+
+Caso o `.bat` precise ser recriado (ou adaptado), gere o arquivo na raiz do projeto com o conteúdo abaixo:
+
+```bat
+@echo off
+chcp 65001 > nul
+title Painel de Gestao de Candidaturas
+echo =====================================================================
+echo   Iniciando Web App de Gestao de Candidaturas (SQLite Local)
+echo   URL: http://127.0.0.1:8765
+echo =====================================================================
+
+rem Encerra qualquer servidor antigo que ainda esteja ocupando a porta 8765
+for /f "tokens=5" %%p in ('netstat -ano ^| findstr /r /c:":8765 .*LISTENING"') do (
+  echo Encerrando servidor anterior - PID %%p
+  taskkill /PID %%p /F > nul 2>&1
+)
+timeout /t 1 /nobreak > nul
+
+start "" http://127.0.0.1:8765
+set PYTHONUTF8=1
+python "%~dp0webapp_gestao\app.py"
+pause
+```
+
+*(Em Linux/macOS, basta rodar `PYTHONUTF8=1 python webapp_gestao/app.py` e abrir `http://127.0.0.1:8765`.)*
+
+### Passo 5 — Orientar o Usuário a Configurar o Gmail (Sincronização IMAP de Devolutivas)
+
+Para que o botão **"Sincronizar Gmail"** (`POST /api/sync-gmail`) leia confirmações de envio, testes, convites de entrevista e devolutivas negativas sem alterar o status de leitura dos e-mails (`BODY.PEEK` em modo `readonly`):
+
+1. Peça ao usuário para seguir estes passos no Google:
+   - Ativar a **Verificação em Duas Etapas** na Conta Google (`https://myaccount.google.com/security`);
+   - Acessar **`https://myaccount.google.com/apppasswords`** e criar uma **Senha de App (App Password)** de 16 caracteres (ex.: nome *"Painel Candidaturas"*);
+   - Informar seu e-mail Gmail e a senha gerada.
+2. Salve as credenciais exclusivamente no arquivo local ignorado `meu-emprego-novo-pipeline/privado/.env` (nunca versione):
+   ```dotenv
+   GMAIL_USER=seu_email@gmail.com
+   GMAIL_APP_PASSWORD=xxxx xxxx xxxx xxxx
+   ```
+3. Teste a leitura em modo seguro (`readonly=True`) ou clique em **"Sincronizar Gmail"** no painel web. O motor classifica automaticamente:
+   - **Confirmações de candidatura** (`Enviada`);
+   - **Testes / Questionários / Cases** (`Teste / Case`);
+   - **Convites de entrevista** (`Entrevista`, diferenciando IA vs. Pessoa);
+   - **Devolutivas negativas / vaga encerrada / faixa salarial** (`Encerrada`, alimentando automaticamente a quarentena de 30 dias).
+
+### Passo 6 — Como Fazer Busca e Triagem de Vagas com IA (Regras de Ouro do ATS)
+
+Sempre que o usuário pedir uma nova rodada de busca de vagas, a IA deve seguir rigorosamente este protocolo:
+
+1. **Consultar Quarentena de 30 Dias antes de buscar:**
+   ```bash
+   python antigravity_cli.py quarantine --days 30
+   ```
+   - **Quarentena de 30 Dias Pós-Negativa (INEGOCIÁVEL):** nunca inclua na lista nenhuma vaga de empresa que enviou devolutiva negativa (`Recusado pela Empresa`, `Processo Encerrado` ou `Vaga Congelada`) nos últimos 30 dias corridos. A empresa só volta a ser elegível a partir do 31º dia após a negativa.
+   - Também não repita empresas presentes em `meu-emprego-novo-pipeline/privado/vagas/vagas_excluidas.md` ou com candidatura ativa em `candidaturas.db`.
+2. **Regra do Link Individual Obrigatório (INEGOCIÁVEL):**
+   - O resultado final da busca **só pode listar vagas que possuam o link individual e direto da vaga aberta** (ex.: `.../vagas/<uuid>/<slug>`, `.../jobs/<id>`, `.../vaga/<id>`, `.../job_posting/<slug>`, `.../vacancy/<id>`).
+   - Links genéricos de portais de carreiras (como `https://empresa.gupy.io/`, `https://empresa.inhire.app/vagas`, `https://boards.greenhouse.io/empresa`) são **proibidos** na lista final; vagas sem link individual ativo vão apenas para a seção de descartes.
+3. **Validar automaticamente o arquivo de busca gerado (`privado/vagas/AAAA-MM-DD-busca.md`):**
+   ```bash
+   python antigravity_cli.py quarantine --days 30 --validate-search meu-emprego-novo-pipeline/privado/vagas/AAAA-MM-DD-busca.md
+   ```
+4. **Triar e gerar os pacotes ATS sob medida:**
+   - Triar contra `profile_truth.md` usando [`03-triagem.md`](meu-emprego-novo-pipeline/prompts/03-triagem.md);
+   - Para cada vaga escolhida, rodar o fluxo de 5 agentes via [`antigravity_cli.py`](antigravity_cli.py) (`prepare-job` → Estrategista → `build-prompts` → ciclo Hiring Manager ⇄ Editor com `record-eval` até nota $\ge 8.5$ → `render` → `rating_report.md` e `interview_prep.md`);
+   - Copiar o PDF final para `outputs/<pessoa>/prontos_para_envio/`, atualizar `tracker.csv` e sincronizar o painel SQLite (`POST /api/sync`).
+
+---
 
 ## 1. O método em uma página
 
@@ -314,23 +434,28 @@ Testes offline: `python -m unittest discover -s tests -v`.
 
 ```
 .
-├── README.md                      # você está aqui
-├── meu-emprego-novo-pipeline/     # O MÉTODO
-│   ├── README.md                  #   tutorial completo, etapa por etapa
-│   ├── docs/                      #   capítulos de aprofundamento (00 a 10)
-│   ├── prompts/                   #   prompts prontos para adaptar
-│   ├── templates/                 #   arquivos em branco para começar
-│   ├── scripts/                   #   validação, JSON → LaTeX, checagem de privacidade
-│   └── exemplo/                   #   fluxo completo da persona Ana Souza
-├── main.py                        # A FERRAMENTA: ponto de entrada da CLI
-├── src/                           #   agentes, provedores de IA e scripts
-├── prompts/                       #   prompts dos agentes
-├── resume/                        #   geração do LaTeX e do PDF
-├── tools/                         #   ferramentas usadas pelos agentes
-├── examples/dev_procurando/       #   exemplo fictício da CLI
-├── tests/                         #   testes offline
-├── infra/aws/                     #   política de exemplo para o Bedrock
-└── spec/                          #   especificação original (histórico; o código atual a substitui)
+├── README.md                              # você está aqui (inclui Guia Rápido para IA)
+├── antigravity_cli.py                     # CLI determinística para execução nativa sem API keys (inclui `quarantine`)
+├── iniciar_gestao_candidaturas.bat        # inicializador Windows do painel web ATS (porta 8765)
+├── webapp_gestao/                         # Painel Web ATS (FastAPI + SQLite + Sync Gmail + Quarentena)
+│   ├── app.py                             #   backend API, parser de tracker.csv e sync IMAP Gmail
+│   └── index.html                         #   interface web de gestão, funil e linha do tempo
+├── meu-emprego-novo-pipeline/             # O MÉTODO
+│   ├── README.md                          #   tutorial completo, etapa por etapa
+│   ├── docs/                              #   capítulos de aprofundamento (00 a 10)
+│   ├── prompts/                           #   prompts prontos para adaptar (com regra de 30d e link individual)
+│   ├── templates/                         #   arquivos em branco para começar
+│   ├── scripts/                           #   validação, JSON → LaTeX, checagem de privacidade
+│   └── exemplo/                           #   fluxo completo da persona Ana Souza
+├── main.py                                # A FERRAMENTA: ponto de entrada da CLI CrewAI
+├── src/                                   #   agentes, provedores de IA e scripts (`quarantine.py`, etc.)
+├── prompts/                               #   prompts dos agentes
+├── resume/                                #   geração do LaTeX e do PDF
+├── tools/                                 #   ferramentas usadas pelos agentes
+├── examples/dev_procurando/               #   exemplo fictício da CLI
+├── tests/                                 #   testes offline
+├── infra/aws/                             #   política de exemplo para o Bedrock
+└── spec/                                  #   especificação original (histórico; o código atual a substitui)
 ```
 
 Pastas que ficam só na sua máquina: `input/`, `data/`, `outputs/` e `meu-emprego-novo-pipeline/privado/`.

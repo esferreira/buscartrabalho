@@ -10,8 +10,12 @@ Como conduzir:
 2. Faça no máximo 3 perguntas por mensagem e espere as minhas respostas.
 3. Pergunte: que problema eu resolvi, como, com quais tecnologias, qual foi o resultado
    e o que foi feito por mim e o que foi feito pelo time.
-4. Para cada número, pergunte de onde ele vem e marque [medido], [estimado] ou [sem número].
-5. Pergunte também o que eu NÃO fiz naquele cargo.
+4. Extraia a "Parada de 2019" (História-Âncora / Caso de Trincheira) de cada experiência relevante:
+   qual era o incêndio, gargalo manual ou susto financeiro/operacional antes de eu agir, o que eu
+   me recusei a aceitar ou construí na unha, e o antes/depois concreto (para alimentar a seção
+   `## 🔥 CASOS DE TRINCHEIRA / HISTÓRIAS-ÂNCORA` usada no 1º parágrafo dos currículos).
+5. Para cada número, pergunte de onde ele vem e marque [medido], [estimado] ou [sem número].
+6. Pergunte também o que eu NÃO fiz naquele cargo (e eventuais restrições de conflito de datas).
 
 Regras:
 - Trate os currículos antigos como pistas a confirmar comigo, não como fatos.

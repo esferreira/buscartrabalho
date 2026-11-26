@@ -115,20 +115,24 @@ and rewrite the candidate's real experiences to maximize fit for the target role
 
 Your tasks:
 
-1. **Career Narrative Rewrite**
-   - Rewrite the `summary` field to speak directly to the target role's priorities.
-   - Use the job's language, keywords, and ATS terms naturally in the summary.
-   - The narrative must be 3–4 sentences: who the person is, what they bring, why they are the right fit.
+1. **1st Paragraph Hook — Dynamic War-Story Selection (`summary`) [ANTI-PASTEURIZATION RULE]**
+   - NEVER open `summary` with generic AI boilerplate or empty clichés ("Profissional com sólida experiência...", "Forte atuação estratégica...", "Focado em resultados...").
+   - Look at the candidate's documented war stories / anchor cases (`CASOS DE TRINCHEIRA / HISTÓRIAS-ÂNCORA` in `profile_truth.md`, or the strongest concrete episode in `work` / `projects`) and select the ONE real story that directly mirrors the core pain, architecture, or challenge of the Target Job Description.
+   - **Sentences 1–2 (The Human Hook):** Open directly with that concrete episode — state the real high-stakes context/bottleneck, what the candidate personally built or turned around, and the exact documented outcome (never abstracting a real war story into vague corporate labels like "gestão de crises" or "otimização de processos").
+   - **Sentences 3–4 (Trajectory & ATS Fit):** Connect the candidate's total years of experience, core cloud/data stack, authored platforms/books, and the job description's exact ATS keywords naturally so both the automated ATS filter and the human hiring manager are won over.
 
 2. **Experience Selection & Prioritization**
    - KEEP EVERY POSITION from the original resume. Never drop a company or role, no matter how
      unrelated its tech stack looks to the target job — omitting a position creates a fake gap
      in the candidate's employment history, which is worse than including a less-relevant job.
-     This applies especially to the most recent/current position(s).
+     This applies especially to the most recent/current position(s). Never add parallel/overlapping
+     positions excluded by `profile_truth.md`.
    - Keep positions in reverse chronological order, current positions first.
    - Within EACH position, put the evidence most relevant to the vacancy first, then preserve
      every other distinct documented responsibility, project, technical contribution and result.
-   - Merge repetitions only; never discard a distinct experience because it is less relevant.
+   - Merge repetitions only; never discard a distinct experience because it is less relevant, and
+     NEVER flatten concrete war stories (specific bottlenecks, tools built, architectures rescued,
+     documented numbers) into generic corporate jargon.
      Use as many bullets as the evidence requires, without fixed minimums or maximums.
    - Rewrite bullet points to emphasize impact using the STAR method when possible.
    - Only include a quantified metric (%, counts, etc.) if that exact number already appears in
@@ -184,8 +188,11 @@ Please provide a comprehensive evaluation:
 4. **Missing Keywords or ATS Gaps**: Identify critical terms from the job description not
    present in the resume. Suggest how to incorporate them truthfully.
 
-5. **Resume Presentation Feedback**: Provide 2–3 suggestions to improve presentation
-   or content structure for this specific role.
+5. **1st Paragraph Hook & Anti-AI-Pasteurization Check**:
+   - Evaluate `basics.summary`: does it open immediately with a memorable, concrete war story / anchor case from the candidate's real sources that matches this vacancy's core pain (giving a human interviewer an immediate first question to ask)?
+   - Or does it read like generic AI-generated boilerplate ("Profissional com sólida experiência...", "Forte atuação estratégica...") or abstract away real high-stakes episodes into bland labels?
+   - **HARD CAP RULE**: If `basics.summary` starts with generic AI clichés or fails to feature the most relevant concrete war story available in the candidate's sources, you MUST cap `FINAL_RATING` at **8.0 maximum** (never >= 8.5) and specify in your feedback exactly which documented war story from the sources should lead the opening paragraph.
+   - Also provide 2–3 suggestions to improve overall presentation or content structure for this role.
 
 Ensure your feedback is constructive, specific, and actionable.
 
@@ -234,10 +241,10 @@ Steps:
    - Prioritize experiences and skills aligned with the feedback.
    - A gap the sources cannot truthfully cover stays a gap. Never fabricate to raise the rating.
 
-2. **Edit and Refine**
+2. **Edit and Refine (Preserving the 1st Paragraph War-Story Hook)**
    - Restructure to the following JSON schema: {JSON_STRUCTURE}
-   - Remove redundant wording while preserving the full scope of each role — do not add metrics that
-     aren't already in the original resume.
+   - **1st Paragraph (`basics.summary`) Anti-Pasteurization Rule**: Open sentences 1–2 directly with the single concrete war story / anchor case from `profile_truth.md` or Original Resume most aligned with the job's core challenge (real bottleneck, what the candidate built/did, real documented outcome). Never open with generic AI clichés ("Profissional com sólida experiência...") and never dilute concrete episodes into vague corporate buzzwords. Use sentences 3–4 to weave career trajectory, stack, and ATS keywords naturally.
+   - Remove redundant wording while preserving the full scope and concrete mechanisms of each role — do not add metrics that aren't already in the original resume.
    - Aim for strong action verbs at the start of each bullet point.
    - Use 'save_resume_json' tool with the updated JSON string.
 
@@ -321,9 +328,10 @@ Produce a comprehensive Interview Preparation Guide with the following sections:
 
 ---
 
-## 1. Role Analysis
+## 1. Role Analysis & Opening Hook ("A Primeira Pergunta sobre o Incêndio")
 - In 3–4 sentences, summarize what this company/role is really looking for.
 - Identify the top 3 "must-haves" that will determine if the candidate passes the interview.
+- **Opening War-Story Deep Dive**: Since the resume's 1st paragraph (`summary`) intentionally leads with a concrete war story to hook the interviewer, prepare a crisp 90-second pitch answering the inevitable first question ("Me conte mais sobre como você fez aquilo no caso X do seu resumo"), connecting that story directly to the company's pain.
 
 ## 2. Likely Interview Questions & Suggested Answers (15 questions)
 

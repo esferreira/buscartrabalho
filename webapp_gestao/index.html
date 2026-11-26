@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Gestão de Candidaturas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@1.60.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@18.1.1/lib/marked.umd.js"></script>
+  <style>
+    :root, [data-theme="light"] {
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --bg-hover: #f1f5f9;
+      --bg-selected: #eef2ff;
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --brand: #4f46e5;
+      --brand-hover: #4338ca;
+      --brand-soft: #eef2ff;
+      --brand-text: #4338ca;
+      /* Semantic Status Tokens (4 grupos semânticos) */
+      --status-neutral-bg: #f1f5f9;
+      --status-neutral-text: #475569;
+      --status-neutral-border: #cbd5e1;
+
+      --status-blue-bg: #eff6ff;
+      --status-blue-text: #1d4ed8;
+      --status-blue-border: #bfdbfe;
+
+      --status-amber-bg: #fffbeb;
+      --status-amber-text: #b45309;
+      --status-amber-border: #fde68a;
+
+      --status-green-bg: #ecfdf5;
+      --status-green-text: #047857;
+      --status-green-border: #a7f3d0;
+
+      --status-red-bg: #fef2f2;
+      --status-red-text: #b91c1c;
+      --status-red-border: #fecaca;
+
+      --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+      --shadow-drawer: -8px 0 28px -4px rgba(15, 23, 42, 0.14);
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0b0f19;
+      --bg-surface: #111827;
+      --bg-elevated: #1e293b;
+      --bg-hover: #1e293b;
+      --bg-selected: #1e1b4b;
+      --border-subtle: #1f2937;
+      --border-strong: #374151;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --brand: #6366f1;
+      --brand-hover: #818cf8;
+      --brand-soft: rgba(99, 102, 241, 0.15);
+      --brand-text: #a5b4fc;
+
+      --status-neutral-bg: #1f2937;
+      --status-neutral-text: #cbd5e1;
+      --status-neutral-border: #374151;
+
+      --status-blue-bg: rgba(37, 99, 235, 0.16);
+      --status-blue-text: #93c5fd;
+      --status-blue-border: rgba(59, 130, 246, 0.35);
+
+      --status-amber-bg: rgba(217, 119, 6, 0.16);
+      --status-amber-text: #fcd34d;
+      --status-amber-border: rgba(245, 158, 11, 0.35);
+
+      --status-green-bg: rgba(5, 150, 105, 0.16);
+      --status-green-text: #6ee7b7;
+      --status-green-border: rgba(16, 185, 129, 0.35);
+
+      --status-red-bg: rgba(220, 38, 38, 0.16);
+      --status-red-text: #fca5a5;
+      --status-red-border: rgba(239, 68, 68, 0.35);
+
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 6px 16px -2px rgba(0, 0, 0, 0.45);
+      --shadow-drawer: -8px 0 32px -4px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Focus Ring Acessível */
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    @media (max-width: 768px) {
+      .container { padding: 0 14px; }
+    }
+
+    /* Header */
+    .app-header {
+      height: 56px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .app-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sync-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* Buttons & Controls (Radius 6px) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+      color: #ffffff;
+    }
+    .btn-icon {
+      width: 32px;
+      padding: 0;
+    }
+    .kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      font-size: 11px;
+      font-family: inherit;
+      font-weight: 500;
+      line-height: 1.2;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.18);
+      color: inherit;
+    }
+    .kbd-muted {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Dropdown Menu */
+    .dropdown-wrap { position: relative; }
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 220px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      box-shadow: var(--shadow-md);
+      padding: 4px;
+      z-index: 35;
+      display: none;
+    }
+    .dropdown-menu.open { display: block; }
+    .dropdown-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: var(--text-primary);
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .dropdown-item:hover { background: var(--bg-hover); }
+
+    /* Section Spacing */
+    .main-stack {
+      padding-top: 20px;
+      padding-bottom: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Faixa "Hoje" (Cards radius 10px) */
+    .today-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+    .today-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .today-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .today-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .today-count {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .today-items {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .today-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+    }
+    .today-item-main { min-width: 0; cursor: pointer; }
+    .today-item-company { font-weight: 500; color: var(--text-primary); font-size: 13px; }
+    .today-item-role {
+      color: var(--text-muted);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .today-item-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn-xs { height: 24px; padding: 0 8px; font-size: 12px; }
+    .delivered-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--status-green-text);
+    }
+    .today-empty {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Faixa de Funil Horizontal */
+    .funnel-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .funnel-steps {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+    .funnel-step {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 95px;
+    }
+    .funnel-step-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .funnel-step-value {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+    .funnel-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+    .funnel-rate {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-bottom: 2px;
+    }
+    .funnel-support {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding-left: 20px;
+      border-left: 1px solid var(--border-subtle);
+    }
+    @media (max-width: 900px) {
+      .funnel-support {
+        border-left: none;
+        padding-left: 0;
+        width: 100%;
+        border-top: 1px solid var(--border-subtle);
+        padding-top: 10px;
+      }
+    }
+
+    /* Barra da Lista (Abas + Busca + Filtros + Alternador Tabela/Kanban) */
+    .list-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+    }
+    .stage-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .stage-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .stage-tab:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .stage-tab.active {
+      background: var(--bg-surface);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 9px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-input {
+      height: 32px;
+      width: 230px;
+      padding: 0 28px 0 30px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-kbd {
+      position: absolute;
+      right: 7px;
+      pointer-events: none;
+    }
+
+    .select-control {
+      height: 32px;
+      padding: 0 26px 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .view-segmented {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 2px;
+    }
+    .view-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .view-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Active Secondary Filter Chips */
+    .active-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand-text);
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+    .filter-chip button {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+    }
+
+    /* Status Pills (4 grupos semânticos) */
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill-neutral {
+      background: var(--status-neutral-bg);
+      color: var(--status-neutral-text);
+      border-color: var(--status-neutral-border);
+    }
+    .pill-blue {
+      background: var(--status-blue-bg);
+      color: var(--status-blue-text);
+      border-color: var(--status-blue-border);
+    }
+    .pill-amber {
+      background: var(--status-amber-bg);
+      color: var(--status-amber-text);
+      border-color: var(--status-amber-border);
+    }
+    .pill-green {
+      background: var(--status-green-bg);
+      color: var(--status-green-text);
+      border-color: var(--status-green-border);
+    }
+    .pill-red {
+      background: var(--status-red-bg);
+      color: var(--status-red-text);
+      border-color: var(--status-red-border);
+    }
+
+    /* Table (Read-first, 48px row height) */
+    .table-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    .data-table th {
+      height: 38px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+      user-select: none;
+    }
+    .data-table td {
+      height: 48px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13px;
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+    .data-table tbody tr {
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .data-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+    .data-table tbody tr.selected-row {
+      background: var(--bg-selected);
+    }
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .company-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 240px;
+      max-width: 380px;
+    }
+    .company-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .company-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .company-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .company-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .platform-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .role-title {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .aging-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #d97706;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      opacity: 0.6;
+      transition: opacity 0.12s;
+    }
+    .data-table tbody tr:hover .row-actions,
+    .row-actions:focus-within {
+      opacity: 1;
+    }
+    .action-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .action-icon-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    /* Inline Stage Select on Pill Click */
+    .inline-stage-select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 20px;
+      background-image: none;
+      background-repeat: no-repeat;
+      background-position: right 6px center;
+    }
+    .data-table tbody tr:hover .inline-stage-select,
+    .inline-stage-select:focus {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+
+    /* Mobile Cards (< 768px) */
+    .mobile-cards { display: none; }
+    @media (max-width: 768px) {
+      .table-card { display: none; }
+      .mobile-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .mobile-card-item {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+    }
+
+    /* Kanban View */
+    .kanban-board {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      align-items: flex-start;
+    }
+    .kanban-col {
+      flex: 1 1 0;
+      min-width: 190px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      max-height: 72vh;
+    }
+    .kanban-col.collapsed {
+      flex: 0 0 44px;
+      min-width: 44px;
+      align-items: center;
+      cursor: pointer;
+    }
+    .kanban-col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .kanban-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 60px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .kanban-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: grab;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kanban-card:active { cursor: grabbing; }
+    .kanban-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kanban-card-role {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Slide-over Drawer (Right Side, 520px) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.25);
+      z-index: 40;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 540px;
+      max-width: 100vw;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-drawer);
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer-panel.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .drawer-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .save-indicator {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .drawer-tabs {
+      display: flex;
+      gap: 16px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+    }
+    .drawer-tab {
+      padding: 10px 2px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+    }
+    .drawer-tab.active {
+      color: var(--brand);
+      border-bottom-color: var(--brand);
+    }
+    .drawer-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field-group.full { grid-column: 1 / -1; }
+    .field-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .field-input {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea.field-input {
+      height: auto;
+      padding: 8px 10px;
+      resize: vertical;
+    }
+
+    /* Timeline List */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      padding-left: 16px;
+      border-left: 1px solid var(--border-subtle);
+      margin-left: 6px;
+    }
+    .timeline-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -21px;
+      top: 4px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 2px solid var(--brand);
+    }
+    .timeline-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .timeline-text {
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    /* Batch Action Floating Bar */
+    .batch-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 8px 14px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      display: none;
+      align-items: center;
+      gap: 12px;
+      z-index: 30;
+      font-size: 13px;
+    }
+    .batch-bar.open { display: flex; }
+
+    /* Toast with Undo */
+    .toast-bar {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 10px 14px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-md);
+      display: none;
+      align-items: center;
+      gap: 12px;
+      z-index: 50;
+      font-size: 13px;
+    }
+    .toast-bar.open { display: flex; }
+    .toast-undo {
+      background: transparent;
+      border: none;
+      color: #818cf8;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Markdown Reader Inside Drawer */
+    .md-viewer h1 { font-size: 16px; font-weight: 600; margin: 12px 0 6px; }
+    .md-viewer h2 { font-size: 14px; font-weight: 600; margin: 12px 0 6px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 4px; }
+    .md-viewer h3 { font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+    .md-viewer p, .md-viewer li { font-size: 13px; color: var(--text-secondary); line-height: 1.55; }
+    .md-viewer ul { padding-left: 18px; margin: 6px 0; }
+
+    @media (max-width: 640px) {
+      .sync-meta, .btn-label, .btn-primary .kbd { display: none; }
+      .btn-collapse { width: 32px; padding: 0; }
+      .main-stack > *, .list-toolbar > * { min-width: 0; }
+      .list-toolbar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+      .toolbar-controls .select-control { flex: 1; min-width: 0; }
+      .funnel-steps { display: grid; grid-template-columns: repeat(4, 1fr); }
+      .funnel-arrow { display: none; }
+      .stage-tabs { flex-wrap: nowrap; min-width: 0; margin: 0 -14px; padding: 0 14px; scrollbar-width: none; }
+      .stage-tabs::-webkit-scrollbar { display: none; }
+      .toolbar-controls { flex-wrap: wrap; }
+      .search-box { flex: 1 1 100%; }
+      .search-input { width: 100%; }
+      .funnel-bar { padding: 12px 14px; gap: 12px; }
+      .funnel-step { min-width: 0; }
+      .funnel-step-value { font-size: 18px; }
+      .funnel-arrow .funnel-rate { font-size: 10px; }
+      .today-item-row { flex-wrap: wrap; }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Header Enxuto -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="app-title">
+        <span>Candidaturas</span>
+        <span id="syncStatusText" class="sync-meta">Atualizado agora</span>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <!-- Menu Sincronizar Unificado -->
+        <div class="dropdown-wrap">
+          <button class="btn btn-collapse" onclick="toggleDropdown('syncMenu')" aria-label="Opções de sincronização">
+            <i data-lucide="refresh-cw" style="width:15px;height:15px;"></i>
+            <span class="btn-label">Sincronizar</span>
+            <i data-lucide="chevron-down" class="btn-label" style="width:14px;height:14px;color:var(--text-muted);"></i>
+          </button>
+          <div id="syncMenu" class="dropdown-menu">
+            <button class="dropdown-item" onclick="syncGmail()">
+              <i data-lucide="mail" style="width:15px;height:15px;color:var(--text-secondary);"></i>
+              <span>Verificar e-mails do Gmail</span>
+            </button>
+            <button class="dropdown-item" onclick="syncTracker()">
+              <i data-lucide="folder-sync" style="width:15px;height:15px;color:var(--text-secondary);"></i>
+              <span>Importar novas vagas geradas</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Alternador de Tema (Claro / Escuro) -->
+        <button class="btn btn-icon" onclick="toggleTheme()" id="themeBtn" title="Alternar tema claro/escuro" aria-label="Alternar tema">
+          <i data-lucide="moon" style="width:15px;height:15px;"></i>
+        </button>
+
+        <!-- Único CTA Primário -->
+        <button class="btn btn-primary btn-collapse" onclick="openNewModal()" aria-label="Nova candidatura">
+          <i data-lucide="plus" style="width:15px;height:15px;"></i>
+          <span class="btn-label">Nova candidatura</span>
+          <kbd class="kbd">N</kbd>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-stack">
+
+    <!-- 2. Faixa "Hoje" (Ação antes de inventário) -->
+    <section id="todaySection" aria-label="Ações de hoje"></section>
+
+    <!-- 3. Funil Horizontal com Taxas de Passagem -->
+    <section class="funnel-bar" aria-label="Funil de conversão">
+      <div class="funnel-steps" id="funnelSteps"></div>
+      <div class="funnel-support" id="funnelSupport"></div>
+    </section>
+
+    <!-- 4. Barra da Lista (Abas de Estágio + Busca + Filtros + Visão) -->
+    <section class="list-toolbar">
+      <div class="stage-tabs" id="stageTabs" role="tablist"></div>
+
+      <div class="toolbar-controls">
+        <div class="search-box">
+          <i data-lucide="search" style="width:14px;height:14px;"></i>
+          <input
+            id="searchInput"
+            type="text"
+            class="search-input"
+            placeholder="Buscar empresa ou cargo"
+            oninput="renderList()"
+          />
+          <kbd class="kbd kbd-muted search-kbd">/</kbd>
+        </div>
+
+        <!-- Botão Filtros Secundários -->
+        <div class="dropdown-wrap">
+          <button class="btn" onclick="toggleDropdown('filterMenu')">
+            <i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i>
+            <span>Filtros</span>
+          </button>
+          <div id="filterMenu" class="dropdown-menu" style="min-width: 240px; padding: 8px;">
+            <div style="font-size:11px;font-weight:600;color:var(--text-muted);padding:4px 6px;">MODALIDADE DE ENTREVISTA</div>
+            <button class="dropdown-item" onclick="addSecondaryFilter('entrevista', 'Pessoa')">
+              <i data-lucide="user" style="width:14px;height:14px;"></i> Com pessoa (RH / Técnica)
+            </button>
+            <button class="dropdown-item" onclick="addSecondaryFilter('entrevista', 'IA')">
+              <i data-lucide="bot" style="width:14px;height:14px;"></i> Com IA automatizada
+            </button>
+            <div style="font-size:11px;font-weight:600;color:var(--text-muted);padding:8px 6px 4px;">PLATAFORMA</div>
+            <button class="dropdown-item" onclick="addSecondaryFilter('plataforma', 'InHire')">InHire</button>
+            <button class="dropdown-item" onclick="addSecondaryFilter('plataforma', 'Solides')">Solides</button>
+            <button class="dropdown-item" onclick="addSecondaryFilter('plataforma', 'Recrut.ai')">Recrut.ai</button>
+          </div>
+        </div>
+
+        <select id="sortSelect" class="select-control" onchange="renderList()" aria-label="Ordenar candidaturas">
+          <option value="recentes">Mais recentes</option>
+          <option value="esperando">Esperando há mais tempo</option>
+          <option value="ats">Melhor nota ATS</option>
+          <option value="empresa">Empresa (A–Z)</option>
+        </select>
+
+        <!-- Alternador Tabela / Kanban na Barra da Lista -->
+        <div class="view-segmented" role="group" aria-label="Modo de visualização">
+          <button id="btnViewTable" class="view-btn active" onclick="setView('table')">
+            <i data-lucide="list" style="width:14px;height:14px;"></i>
+            <span>Lista</span>
+          </button>
+          <button id="btnViewKanban" class="view-btn" onclick="setView('kanban')">
+            <i data-lucide="columns-3" style="width:14px;height:14px;"></i>
+            <span>Kanban</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chips de Filtros Secundários Ativos -->
+    <div id="activeChipsContainer" class="active-chips hidden"></div>
+
+    <!-- Visão Tabela (Modo Leitura) -->
+    <div id="tableViewWrapper">
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 36px;">
+                <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)" aria-label="Selecionar todas" />
+              </th>
+              <th>Empresa e cargo</th>
+              <th style="width: 155px;">Estágio</th>
+              <th style="width: 125px;">Enviada</th>
+              <th style="width: 135px;">Último contato</th>
+              <th>Próxima ação</th>
+              <th style="width: 70px; text-align: right;">ATS</th>
+              <th style="width: 130px; text-align: right;"></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Cards Mobile (< 768px) -->
+      <div id="mobileCards" class="mobile-cards"></div>
+    </div>
+
+    <!-- Visão Kanban (Com Drag-and-Drop e Coluna Encerradas Recolhida) -->
+    <div id="kanbanViewWrapper" class="kanban-board hidden"></div>
+
+  </main>
+
+  <!-- Barra Flutuante de Seleção em Lote -->
+  <div id="batchBar" class="batch-bar">
+    <span id="batchCountText" class="tabular">0 selecionadas</span>
+    <select id="batchStageSelect" class="select-control" style="height:28px;font-size:12px;">
+      <option value="">Mover estágio para...</option>
+      <option value="A enviar">A enviar</option>
+      <option value="Enviada">Enviada</option>
+      <option value="Em conversa">Em conversa</option>
+      <option value="Teste / Case">Teste / Case</option>
+      <option value="Entrevista">Entrevista</option>
+      <option value="Proposta">Proposta</option>
+      <option value="Encerrada">Encerrada</option>
+    </select>
+    <button class="btn btn-primary" style="height:28px;font-size:12px;" onclick="applyBatchStage()">Aplicar</button>
+    <button class="btn" style="height:28px;font-size:12px;" onclick="clearSelection()">Cancelar</button>
+  </div>
+
+  <!-- Painel Lateral (Drawer) -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside id="drawerPanel" class="drawer-panel" aria-label="Detalhes da candidatura">
+    <div class="drawer-header">
+      <div class="drawer-top-bar">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="btn btn-icon" style="height:28px;width:28px;" onclick="navigateDrawer(-1)" title="Anterior (↑)" aria-label="Candidatura anterior">
+            <i data-lucide="chevron-up" style="width:15px;height:15px;"></i>
+          </button>
+          <button class="btn btn-icon" style="height:28px;width:28px;" onclick="navigateDrawer(1)" title="Próxima (↓)" aria-label="Próxima candidatura">
+            <i data-lucide="chevron-down" style="width:15px;height:15px;"></i>
+          </button>
+          <span id="drawerSaveState" class="save-indicator"></span>
+        </div>
+        <button class="btn btn-icon" style="height:28px;width:28px;" onclick="closeDrawer()" title="Fechar (Esc)" aria-label="Fechar painel">
+          <i data-lucide="x" style="width:15px;height:15px;"></i>
+        </button>
+      </div>
+
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+        <div>
+          <h2 id="drawerCompany" style="margin:0;font-size:18px;font-weight:600;"></h2>
+          <p id="drawerRole" style="margin:2px 0 0;font-size:13px;color:var(--text-secondary);"></p>
+        </div>
+        <select id="drawerStageSelect" class="select-control" onchange="autoSaveField('status_andamento', this.value)"></select>
+      </div>
+
+      <div id="drawerQuickLinks" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:2px;"></div>
+    </div>
+
+    <div class="drawer-tabs" role="tablist">
+      <button class="drawer-tab active" data-dtab="timeline" onclick="setDrawerTab('timeline')">Linha do tempo</button>
+      <button class="drawer-tab" data-dtab="resumo" onclick="setDrawerTab('resumo')">Resumo</button>
+      <button class="drawer-tab" data-dtab="entrevistas" onclick="setDrawerTab('entrevistas')">Entrevistas</button>
+      <button class="drawer-tab" data-dtab="documentos" onclick="setDrawerTab('documentos')">Documentos</button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Modal Compacto Nova Candidatura -->
+  <div id="newModalBackdrop" class="drawer-backdrop" onclick="closeNewModal()">
+    <div
+      onclick="event.stopPropagation()"
+      style="max-width:460px;width:92%;margin:10vh auto 0;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:12px;box-shadow:var(--shadow-md);padding:20px;"
+    >
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <h3 style="margin:0;font-size:16px;font-weight:600;">Nova candidatura</h3>
+        <button class="btn btn-icon" style="height:28px;width:28px;" onclick="closeNewModal()">
+          <i data-lucide="x" style="width:15px;height:15px;"></i>
+        </button>
+      </div>
+      <div class="field-grid">
+        <div class="field-group">
+          <label class="field-label">Empresa *</label>
+          <input id="newEmpresa" type="text" class="field-input" placeholder="Ex.: Nubank" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Estágio inicial</label>
+          <select id="newStage" class="field-input">
+            <option value="Enviada">Enviada</option>
+            <option value="A enviar">A enviar</option>
+            <option value="Em conversa">Em conversa</option>
+            <option value="Teste / Case">Teste / Case</option>
+            <option value="Entrevista">Entrevista</option>
+          </select>
+        </div>
+        <div class="field-group full">
+          <label class="field-label">Cargo *</label>
+          <input id="newCargo" type="text" class="field-input" placeholder="Ex.: Engenheiro de Dados Sênior" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Data de envio</label>
+          <input id="newData" type="date" class="field-input" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Link da vaga</label>
+          <input id="newLink" type="url" class="field-input" placeholder="https://..." />
+        </div>
+        <div class="field-group full">
+          <label class="field-label">Observações</label>
+          <textarea id="newObs" rows="2" class="field-input"></textarea>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button class="btn" onclick="closeNewModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="createNewApplication()">Adicionar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast com Desfazer -->
+  <div id="toastBar" class="toast-bar" role="status" aria-live="polite">
+    <span id="toastText">Salvo</span>
+    <button id="toastUndoBtn" class="toast-undo hidden" onclick="undoLastAction()">Desfazer</button>
+  </div>
+
+  <script>
+    const STAGES = [
+      "A enviar",
+      "Enviada",
+      "Em conversa",
+      "Teste / Case",
+      "Entrevista",
+      "Proposta",
+      "Encerrada"
+    ];
+
+    let state = {
+      candidatoNome: "",
+      items: [],
+      hoje: { tudo_em_dia: true, cards: [] },
+      funil: {},
+      metricas_apoio: {},
+      abas: {},
+      activeTab: "all",
+      secondaryFilters: {},
+      view: "table",
+      selectedIds: new Set(),
+      activeDrawerId: null,
+      activeDrawerTab: "timeline",
+      drawerEvents: [],
+      kanbanClosedCollapsed: true,
+      lastUndo: null,
+      lastSyncTime: Date.now()
+    };
+
+    /* Tema Claro (padrão) e Escuro */
+    function initTheme() {
+      const saved = localStorage.getItem("candidaturas_theme") || "light";
+      document.documentElement.setAttribute("data-theme", saved);
+      updateThemeIcon();
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", cur);
+      localStorage.setItem("candidaturas_theme", cur);
+      updateThemeIcon();
+    }
+
+    function updateThemeIcon() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const btn = document.getElementById("themeBtn");
+      if (btn) {
+        btn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}" style="width:15px;height:15px;"></i>`;
+        lucide.createIcons();
+      }
+    }
+
+    /* Helpers Semânticos */
+    function stagePillClass(stage) {
+      switch (stage) {
+        case "A enviar": return "pill-neutral";
+        case "Enviada": return "pill-blue";
+        case "Em conversa": return "pill-blue";
+        case "Teste / Case": return "pill-amber";
+        case "Entrevista": return "pill-green";
+        case "Proposta": return "pill-green";
+        case "Encerrada": return "pill-neutral";
+        default: return "pill-neutral";
+      }
+    }
+
+    function getInitials(name) {
+      if (!name) return "V";
+      const words = name.replace(/\([^)]*\)/g, "").trim().split(/\s+/);
+      if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+      return (words[0][0] + words[1][0]).toUpperCase();
+    }
+
+    const NUM_BR = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+    function formatNum(val) {
+      return NUM_BR.format(Number(val) || 0);
+    }
+    function formatDias(val) {
+      if (val === null || val === undefined) return "—";
+      const n = Number(val);
+      return `${formatNum(n)} ${n >= 2 ? "dias" : "dia"}`;
+    }
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    const EVENT_LABELS = {
+      EMAIL: "E-mail", ESTAGIO: "Estágio", NOTA: "Nota", CRIACAO: "Criação", STATUS: "Status",
+      ENTREVISTA: "Entrevista", ENTREVISTA_IA: "Entrevista IA",
+      TESTE_ENTREGUE: "Teste entregue", TESTE_REABERTO: "Teste reaberto"
+    };
+    function formatEventDate(raw) {
+      const m = String(raw || "").match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+      if (!m) return raw || "";
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const diff = Math.round((today - d) / 86400000);
+      const dia = diff === 0 ? "Hoje" : diff === 1 ? "Ontem" : `${m[3]}/${m[2]}${Number(m[1]) !== today.getFullYear() ? "/" + m[1] : ""}`;
+      return m[4] ? `${dia}, ${m[4]}:${m[5]}` : dia;
+    }
+    function cleanEventText(text) {
+      // "E-mail recebido (2026-11-06 00:35): Assunto" -> "E-mail recebido: Assunto"
+      return String(text || "").replace(/^(E-mail recebido) \(\d{4}-\d{2}-\d{2}[^)]*\):\s*/, "$1: ");
+    }
+
+    function formatAts(val) {
+      if (val === null || val === undefined || Number(val) <= 0) return "—";
+      return Number(val).toFixed(1).replace(".", ",");
+    }
+
+    /* Toast com opção Desfazer */
+    let toastTimer = null;
+    function showToast(text, undoData = null) {
+      const bar = document.getElementById("toastBar");
+      const txt = document.getElementById("toastText");
+      const undoBtn = document.getElementById("toastUndoBtn");
+      txt.textContent = text;
+      state.lastUndo = undoData;
+      if (undoData) {
+        undoBtn.classList.remove("hidden");
+      } else {
+        undoBtn.classList.add("hidden");
+      }
+      bar.classList.add("open");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => bar.classList.remove("open"), 4000);
+    }
+
+    async function undoLastAction() {
+      if (!state.lastUndo) return;
+      const undo = state.lastUndo;
+      state.lastUndo = null;
+      document.getElementById("toastBar").classList.remove("open");
+      if (undo.kind === "teste") {
+        await marcarTesteEntregue(undo.id, undo.previousValue, false);
+        return;
+      }
+      await patchItemOptimistic(undo.id, { [undo.field]: undo.previousValue }, false);
+    }
+
+    /* Carregamento Principal */
+    async function loadAll() {
+      const res = await fetch("/api/candidaturas");
+      const data = await res.json();
+      state.candidatoNome = data.candidato_nome || "";
+      if (state.candidatoNome) {
+        document.title = `Candidaturas — ${state.candidatoNome}`;
+      }
+      state.items = data.items || [];
+      state.hoje = data.hoje || { tudo_em_dia: true, cards: [] };
+      state.funil = data.funil || {};
+      state.metricas_apoio = data.metricas_apoio || {};
+      state.abas = data.abas || {};
+      state.lastSyncTime = Date.now();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderTodayStrip();
+      renderFunnelBar();
+      renderStageTabs();
+      renderActiveChips();
+      renderList();
+      if (state.activeDrawerId) {
+        refreshDrawerHeader();
+      }
+      lucide.createIcons();
+    }
+
+    /* 2. Renderizar Faixa "Hoje" */
+    function renderTodayStrip() {
+      const sec = document.getElementById("todaySection");
+      const h = state.hoje;
+      if (!h || h.tudo_em_dia || !h.cards || h.cards.length === 0) {
+        sec.innerHTML = `
+          <div class="today-empty">
+            <i data-lucide="check-circle-2" style="width:16px;height:16px;color:var(--status-green-text);"></i>
+            <span><strong>Hoje:</strong> Tudo em dia — nenhuma pendência imediata.</span>
+          </div>
+        `;
+        return;
+      }
+
+      sec.innerHTML = `
+        <div class="today-strip">
+          ${h.cards.map(card => {
+            const pillCls = card.tom === "amber" ? "pill-amber" : card.tom === "emerald" ? "pill-green" : card.tom === "indigo" ? "pill-blue" : "pill-neutral";
+            return `
+              <div class="today-card">
+                <div class="today-card-header">
+                  <span class="today-card-title">${escapeHtml(card.titulo)}</span>
+                  <span class="today-count tabular ${pillCls}">${card.contagem}</span>
+                </div>
+                ${!(card.itens || []).length || card.id === 'estagnadas' || card.id === 'a_enviar' ? `<div style="font-size:12px;color:var(--text-muted);margin-top:-6px;">${escapeHtml(card.descricao)}</div>` : ''}
+                <div class="today-items">
+                  ${(card.itens || []).slice(0, 4).map(it => `
+                    <div class="today-item-row">
+                      <div class="today-item-main" onclick="openDrawer(${it.id})">
+                        <div class="today-item-company">${escapeHtml(it.empresa)}${card.id === 'followup' ? ` <span style="color:var(--text-muted);font-weight:400;font-size:12px;">· ${it.dias} dias, ${escapeHtml(it.motivo || '')}</span>` : ''}</div>
+                        ${it.cargo ? `<div class="today-item-role" title="${escapeHtml(it.cargo)}">${escapeHtml(it.cargo)}</div>` : ''}
+                      </div>
+                      <div class="today-item-actions">
+                        ${card.id === 'testes' ? `<button class="btn btn-xs" onclick="marcarTesteEntregue(${it.id}, true)" title="Já fiz o teste: tirar das pendências e começar a contar o prazo de retorno"><i data-lucide="check" style="width:13px;height:13px;"></i> Entreguei</button>` : ''}
+                        ${it.link ? `<a href="${escapeHtml(it.link)}" target="_blank" class="btn btn-xs">Abrir <i data-lucide="arrow-up-right" style="width:12px;height:12px;"></i></a>` : ''}
+                        ${it.has_guia ? `<button class="btn btn-xs" onclick="openDrawer(${it.id}, 'documentos')">Ver guia</button>` : ''}
+                        ${card.id === 'followup' ? `<button class="btn btn-xs" onclick="copyFollowUp(${it.id})">Copiar mensagem</button>` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                  ${(card.itens || []).length > 4 ? `<button class="btn btn-xs" style="align-self:flex-start;" onclick="setActiveTab('${card.filtro_alvo === 'Teste / Case' ? 'Teste / Case' : 'all'}')">+${card.itens.length - 4} mais</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function copyFollowUp(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      const etapa = item.teste_entregue
+        ? `para a qual concluí a etapa de teste/questionário em ${item.teste_entregue_br}`
+        : `para a qual enviei minha candidatura em ${item.data_candidatura_br}`;
+      const assinatura = state.candidatoNome ? ` — ${state.candidatoNome}` : "";
+      const msg = `Olá! Tudo bem? Gostaria de confirmar se há alguma atualização sobre o processo seletivo para a vaga de ${item.cargo} na ${item.empresa}, ${etapa}. Sigo muito interessado na oportunidade e à disposição para as próximas etapas. Obrigado!${assinatura}`;
+      navigator.clipboard.writeText(msg);
+      showToast(`Mensagem de follow-up para ${item.empresa} copiada`);
+    }
+
+    /* Teste / questionário entregue: a vaga continua em "Teste / Case",
+       sai das pendências e o prazo de follow-up passa a contar da entrega */
+    async function marcarTesteEntregue(id, entregue = true, comDesfazer = true) {
+      const res = await fetch(`/api/candidaturas/${id}/teste-entregue`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entregue })
+      });
+      if (!res.ok) {
+        let detalhe = "";
+        try { detalhe = (await res.json()).detail || ""; } catch (e) {}
+        showToast(
+          res.status === 404 || res.status === 405
+            ? "O servidor está desatualizado: feche a janela do painel e abra o iniciar_gestao_candidaturas.bat de novo"
+            : `Não foi possível atualizar o teste${detalhe ? ": " + detalhe : ""}`
+        );
+        return;
+      }
+      await loadAll();
+      if (state.activeDrawerId === id) {
+        await loadDrawerEvents(id);
+        renderDrawerBody();
+        lucide.createIcons();
+      }
+      const item = state.items.find(i => i.id === id);
+      const nome = item ? item.empresa : "vaga";
+      if (comDesfazer) {
+        showToast(
+          entregue ? `Teste de ${nome} marcado como entregue` : `Teste de ${nome} voltou para pendente`,
+          { kind: "teste", id, previousValue: !entregue }
+        );
+      }
+    }
+
+    /* 3. Renderizar Funil Horizontal */
+    function renderFunnelBar() {
+      const f = state.funil;
+      const m = state.metricas_apoio;
+      document.getElementById("funnelSteps").innerHTML = `
+        <div class="funnel-step">
+          <span class="funnel-step-label">Enviadas</span>
+          <span class="funnel-step-value tabular">${f.enviadas ?? 0}</span>
+        </div>
+        <div class="funnel-arrow">
+          <span class="funnel-rate tabular">${formatNum(f.taxa_resposta)}%</span>
+          <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+        </div>
+        <div class="funnel-step">
+          <span class="funnel-step-label">Com retorno</span>
+          <span class="funnel-step-value tabular">${f.responderam ?? 0}</span>
+        </div>
+        <div class="funnel-arrow">
+          <span class="funnel-rate tabular">${formatNum(f.taxa_entrevista)}%</span>
+          <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+        </div>
+        <div class="funnel-step">
+          <span class="funnel-step-label">Entrevistas</span>
+          <span class="funnel-step-value tabular">${f.entrevistas ?? 0}</span>
+        </div>
+        <div class="funnel-arrow">
+          <span class="funnel-rate tabular">${formatNum(f.taxa_proposta)}%</span>
+          <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+        </div>
+        <div class="funnel-step">
+          <span class="funnel-step-label">Propostas</span>
+          <span class="funnel-step-value tabular">${f.propostas ?? 0}</span>
+        </div>
+      `;
+
+      const medResp = formatDias(m.mediana_dias_resposta);
+
+      document.getElementById("funnelSupport").innerHTML = `
+        <div class="funnel-step">
+          <span class="funnel-step-label">Tempo até 1ª resposta</span>
+          <span class="funnel-step-value tabular">${medResp}</span>
+        </div>
+        <div class="funnel-step">
+          <span class="funnel-step-label">Nota ATS média</span>
+          <span class="funnel-step-value tabular">${formatAts(m.media_ats)}</span>
+        </div>
+      `;
+    }
+
+    /* 4. Abas de Estágio */
+    function renderStageTabs() {
+      const a = state.abas || {};
+      const tabs = [
+        { id: "all", label: "Todas", count: a["all"] ?? 0 },
+        { id: "A enviar", label: "A enviar", count: a["A enviar"] ?? 0 },
+        { id: "em_andamento", label: "Em andamento", count: a["em_andamento"] ?? 0 },
+        { id: "Teste / Case", label: "Teste / Case", count: a["Teste / Case"] ?? 0 },
+        { id: "Entrevista", label: "Em entrevista", count: a["Entrevista"] ?? 0 },
+        { id: "Encerrada", label: "Encerradas", count: a["Encerrada"] ?? 0 }
+      ];
+
+      document.getElementById("stageTabs").innerHTML = tabs.map(t => `
+        <button
+          role="tab"
+          class="stage-tab ${state.activeTab === t.id ? 'active' : ''}"
+          onclick="setActiveTab('${t.id}')"
+        >
+          <span>${t.label}</span>
+          <span class="tab-count tabular">${t.count}</span>
+        </button>
+      `).join("");
+    }
+
+    function setActiveTab(tabId) {
+      state.activeTab = tabId;
+      renderStageTabs();
+      renderList();
+      lucide.createIcons();
+    }
+
+    /* Filtros Secundários */
+    function addSecondaryFilter(key, val) {
+      state.secondaryFilters[key] = val;
+      closeAllDropdowns();
+      renderActiveChips();
+      renderList();
+      lucide.createIcons();
+    }
+
+    function removeSecondaryFilter(key) {
+      delete state.secondaryFilters[key];
+      renderActiveChips();
+      renderList();
+      lucide.createIcons();
+    }
+
+    function renderActiveChips() {
+      const wrap = document.getElementById("activeChipsContainer");
+      const entries = Object.entries(state.secondaryFilters);
+      if (!entries.length) {
+        wrap.classList.add("hidden");
+        wrap.innerHTML = "";
+        return;
+      }
+      wrap.classList.remove("hidden");
+      wrap.innerHTML = entries.map(([k, v]) => `
+        <span class="filter-chip">
+          <span>${k === 'entrevista' ? 'Entrevista: ' + v : 'Plataforma: ' + v}</span>
+          <button onclick="removeSecondaryFilter('${k}')" aria-label="Remover filtro">
+            <i data-lucide="x" style="width:12px;height:12px;"></i>
+          </button>
+        </span>
+      `).join("");
+    }
+
+    function getFilteredList() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const sort = document.getElementById("sortSelect").value;
+
+      let list = state.items.filter(item => {
+        if (state.activeTab === "A enviar" && item.status_andamento !== "A enviar") return false;
+        if (state.activeTab === "em_andamento" && !["Enviada", "Em conversa", "Teste / Case"].includes(item.status_andamento)) return false;
+        if (state.activeTab === "Teste / Case" && item.status_andamento !== "Teste / Case") return false;
+        if (state.activeTab === "Entrevista" && !["Entrevista", "Proposta"].includes(item.status_andamento)) return false;
+        if (state.activeTab === "Encerrada" && item.status_andamento !== "Encerrada") return false;
+
+        if (state.secondaryFilters.entrevista) {
+          const target = state.secondaryFilters.entrevista;
+          if (!(item.fez_entrevista === 1 && (item.tipo_entrevista || "").includes(target))) return false;
+        }
+        if (state.secondaryFilters.plataforma) {
+          if ((item.plataforma || "") !== state.secondaryFilters.plataforma) return false;
+        }
+
+        if (q) {
+          const hay = `${item.empresa || ""} ${item.cargo || ""} ${item.plataforma || ""} ${item.observacoes || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sort === "recentes") return (b.item_numero || 0) - (a.item_numero || 0);
+        if (sort === "esperando") return (b.dias_aguardando ?? b.tempo_dias ?? 0) - (a.dias_aguardando ?? a.tempo_dias ?? 0);
+        if (sort === "ats") return (b.nota_ats || -1) - (a.nota_ats || -1);
+        if (sort === "empresa") return (a.empresa || "").localeCompare(b.empresa || "");
+        return 0;
+      });
+
+      return list;
+    }
+
+    /* Renderizar Lista (Tabela + Mobile + Kanban) */
+    function renderList() {
+      const items = getFilteredList();
+      if (state.view === "table") {
+        renderTable(items);
+        renderMobileCards(items);
+      } else {
+        renderKanban(items);
+      }
+      lucide.createIcons();
+    }
+
+    function renderTable(items) {
+      const tbody = document.getElementById("tableBody");
+      if (!items.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="height:120px;text-align:center;color:var(--text-muted);">
+              Nenhuma candidatura encontrada para os filtros selecionados.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = items.map(item => {
+        const isSelected = state.selectedIds.has(item.id);
+        const isActiveDrawer = state.activeDrawerId === item.id;
+        const stageCls = stagePillClass(item.status_andamento);
+        const showAgingDot = !item.is_closed && (
+          (item.status_andamento === "Enviada" && item.tempo_dias >= 9) ||
+          (item.teste_entregue && item.dias_aguardando >= 9)
+        );
+
+        const entSubIcon = item.fez_entrevista === 1
+          ? ((item.tipo_entrevista || "").includes("IA")
+              ? `<span title="Entrevista com IA (${item.tipo_entrevista})" style="display:inline-flex;margin-left:4px;"><i data-lucide="bot" style="width:13px;height:13px;"></i></span>`
+              : `<span title="Entrevista com Pessoa (${item.tipo_entrevista})" style="display:inline-flex;margin-left:4px;"><i data-lucide="user" style="width:13px;height:13px;"></i></span>`)
+          : "";
+
+        const pa = item.proxima_acao || { texto: "—", urgente: false, link: "" };
+
+        return `
+          <tr class="${isSelected || isActiveDrawer ? 'selected-row' : ''}" onclick="openDrawer(${item.id})">
+            <td onclick="event.stopPropagation()">
+              <input
+                type="checkbox"
+                ${isSelected ? "checked" : ""}
+                onchange="toggleRowSelect(${item.id}, this.checked)"
+                aria-label="Selecionar ${item.empresa}"
+              />
+            </td>
+
+            <td>
+              <div class="company-cell">
+                <div class="company-avatar">${getInitials(item.empresa)}</div>
+                <div class="company-info">
+                  <div class="company-line">
+                    <span class="company-name">${item.empresa}</span>
+                    <span class="platform-tag">${item.plataforma || ""}</span>
+                  </div>
+                  <div class="role-title" title="${item.cargo}">${item.cargo}</div>
+                </div>
+              </div>
+            </td>
+
+            <td onclick="event.stopPropagation()">
+              <div style="display:inline-flex;align-items:center;">
+                <select
+                  class="stage-pill inline-stage-select ${stageCls}"
+                  onchange="changeStageInline(${item.id}, this.value, '${item.status_andamento}')"
+                  aria-label="Estágio de ${item.empresa}"
+                >
+                  ${STAGES.map(s => `<option value="${s}" ${item.status_andamento === s ? 'selected' : ''}>${s}</option>`).join("")}
+                </select>
+                ${entSubIcon}
+              </div>
+            </td>
+
+            <td class="tabular" title="Data: ${item.data_candidatura_br}">
+              ${showAgingDot ? `<span class="aging-dot" title="Aguardando retorno há ${item.dias_aguardando ?? item.tempo_dias} dias"></span>` : ""}
+              <span style="color:var(--text-secondary);">${item.enviada_relativo}</span>
+            </td>
+
+            <td class="tabular" title="${item.ultimo_contato_br}">
+              <span style="color:var(--text-secondary);">${item.ultimo_contato_relativo}</span>
+              ${item.canal_resposta && item.canal_resposta !== 'Não informado' ? `<span style="color:var(--text-muted);font-size:11px;"> · ${item.canal_resposta}</span>` : ''}
+            </td>
+
+            <td>
+              <div style="display:flex;align-items:center;gap:8px;white-space:nowrap;">
+              ${pa.link ? `
+                <a
+                  href="${escapeHtml(pa.link)}"
+                  target="_blank"
+                  onclick="event.stopPropagation()"
+                  style="color:var(--brand);font-weight:500;text-decoration:none;display:inline-flex;align-items:center;gap:4px;"
+                >
+                  <span>${escapeHtml(pa.texto)}</span>
+                  <i data-lucide="arrow-up-right" style="width:13px;height:13px;"></i>
+                </a>
+              ` : `
+                <span style="color:${pa.urgente ? 'var(--text-primary)' : 'var(--text-muted)'};font-weight:${pa.urgente ? '500' : '400'};">
+                  ${escapeHtml(pa.texto)}
+                </span>
+              `}
+              ${item.status_andamento === "Teste / Case" && !item.teste_entregue ? `
+                <button class="btn btn-xs" onclick="event.stopPropagation(); marcarTesteEntregue(${item.id}, true)" title="Já fiz o teste">
+                  <i data-lucide="check" style="width:13px;height:13px;"></i> Entreguei
+                </button>
+              ` : ''}
+              ${item.teste_entregue ? `<span class="delivered-note"><i data-lucide="check" style="width:12px;height:12px;"></i> entregue ${item.teste_entregue_br.slice(0, 5)}</span>` : ''}
+              </div>
+            </td>
+
+            <td class="tabular" style="text-align:right;font-weight:500;color:var(--text-secondary);">
+              ${formatAts(item.nota_ats)}
+            </td>
+
+            <td onclick="event.stopPropagation()">
+              <div class="row-actions">
+                ${item.arquivo_curriculo ? `
+                  <a href="/api/files/pdf/${encodeURIComponent(item.arquivo_curriculo)}" target="_blank" class="action-icon-btn" title="Abrir currículo PDF" aria-label="Abrir currículo PDF">
+                    <i data-lucide="file-text" style="width:15px;height:15px;"></i>
+                  </a>
+                ` : ''}
+                ${item.arquivo_carta ? `
+                  <a href="/api/files/pdf/${encodeURIComponent(item.arquivo_carta)}" target="_blank" class="action-icon-btn" title="Abrir carta de apresentação" aria-label="Abrir carta de apresentação">
+                    <i data-lucide="mail" style="width:15px;height:15px;"></i>
+                  </a>
+                ` : ''}
+                ${item.has_interview_prep ? `
+                  <button class="action-icon-btn" onclick="openDrawer(${item.id}, 'documentos')" title="Guia de preparação para entrevista" aria-label="Guia de preparação para entrevista">
+                    <i data-lucide="book-open" style="width:15px;height:15px;"></i>
+                  </button>
+                ` : ''}
+                ${item.link_vaga ? `
+                  <a href="${item.link_vaga}" target="_blank" class="action-icon-btn" title="Abrir página da vaga" aria-label="Abrir página da vaga">
+                    <i data-lucide="external-link" style="width:15px;height:15px;"></i>
+                  </a>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderMobileCards(items) {
+      const wrap = document.getElementById("mobileCards");
+      wrap.innerHTML = items.map(item => `
+        <div class="mobile-card-item" onclick="openDrawer(${item.id})">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-weight:600;font-size:14px;">${item.empresa}</span>
+            <span class="stage-pill ${stagePillClass(item.status_andamento)}">${item.status_andamento}</span>
+          </div>
+          <div style="font-size:13px;color:var(--text-secondary);">${item.cargo}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-muted);">
+            <span>${item.enviada_relativo}</span>
+            <span>${item.proxima_acao?.texto || ""}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /* Visão Kanban com SortableJS e Coluna Encerradas Recolhida */
+    function renderKanban(items) {
+      const board = document.getElementById("kanbanViewWrapper");
+      board.innerHTML = STAGES.map(stage => {
+        const colItems = items.filter(i => i.status_andamento === stage);
+        const isClosedCol = stage === "Encerrada";
+        if (isClosedCol && state.kanbanClosedCollapsed) {
+          return `
+            <div class="kanban-col collapsed" onclick="toggleClosedKanbanCol()" title="Expandir coluna Encerradas">
+              <div style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:600;color:var(--text-muted);padding:8px 0;">
+                Encerradas (${colItems.length})
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="kanban-col">
+            <div class="kanban-col-header">
+              <span>${stage}</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="tab-count tabular">${colItems.length}</span>
+                ${isClosedCol ? `<button class="action-icon-btn" style="width:20px;height:20px;" onclick="toggleClosedKanbanCol()" title="Recolher"><i data-lucide="minimize-2" style="width:12px;height:12px;"></i></button>` : ''}
+              </div>
+            </div>
+            <div class="kanban-list" data-stage="${stage}">
+              ${colItems.map(item => `
+                <div class="kanban-card" data-id="${item.id}" onclick="openDrawer(${item.id})">
+                  <div class="kanban-card-title">
+                    <span>${item.empresa}</span>
+                    <span class="tabular" style="font-size:11px;font-weight:400;color:var(--text-muted);">${item.enviada_relativo}</span>
+                  </div>
+                  <div class="kanban-card-role">${item.cargo}</div>
+                  ${item.teste_entregue ? `<span class="delivered-note"><i data-lucide="check" style="width:12px;height:12px;"></i> Teste entregue ${item.teste_entregue_br.slice(0, 5)}</span>` : ''}
+                  ${item.fez_entrevista === 1 ? `
+                    <div style="font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:4px;">
+                      <i data-lucide="${(item.tipo_entrevista || '').includes('IA') ? 'bot' : 'user'}" style="width:12px;height:12px;"></i>
+                      <span>${item.tipo_entrevista}</span>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Inicializar SortableJS em cada coluna
+      document.querySelectorAll(".kanban-list").forEach(el => {
+        new Sortable(el, {
+          group: "candidaturas-kanban",
+          animation: 150,
+          onEnd: async evt => {
+            const id = Number(evt.item.getAttribute("data-id"));
+            const newStage = evt.to.getAttribute("data-stage");
+            const oldStage = evt.from.getAttribute("data-stage");
+            if (newStage && newStage !== oldStage) {
+              await changeStageInline(id, newStage, oldStage);
+            }
+          }
+        });
+      });
+    }
+
+    function toggleClosedKanbanCol() {
+      state.kanbanClosedCollapsed = !state.kanbanClosedCollapsed;
+      renderList();
+    }
+
+    function setView(v) {
+      state.view = v;
+      document.getElementById("tableViewWrapper").classList.toggle("hidden", v !== "table");
+      document.getElementById("kanbanViewWrapper").classList.toggle("hidden", v !== "kanban");
+      document.getElementById("btnViewTable").classList.toggle("active", v === "table");
+      document.getElementById("btnViewKanban").classList.toggle("active", v === "kanban");
+      renderList();
+    }
+
+    /* Atualização Otimista + Undo */
+    async function changeStageInline(id, newStage, previousStage) {
+      await patchItemOptimistic(
+        id,
+        { status_andamento: newStage },
+        true,
+        `Estágio alterado para ${newStage}`,
+        { id, field: "status_andamento", previousValue: previousStage }
+      );
+    }
+
+    async function patchItemOptimistic(id, payload, showUndoToast = false, customMsg = "Salvo", undoData = null) {
+      // Atualizar localmente sem piscar a tela
+      const idx = state.items.findIndex(i => i.id === id);
+      if (idx !== -1) {
+        Object.assign(state.items[idx], payload);
+        renderList();
+      }
+      const res = await fetch(`/api/candidaturas/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        await loadAll();
+        if (showUndoToast) {
+          showToast(customMsg, undoData);
+        }
+      }
+    }
+
+    /* Seleção em Lote */
+    function toggleRowSelect(id, checked) {
+      if (checked) state.selectedIds.add(id);
+      else state.selectedIds.delete(id);
+      updateBatchBar();
+      renderList();
+    }
+
+    function toggleSelectAll(checked) {
+      const visible = getFilteredList();
+      if (checked) visible.forEach(i => state.selectedIds.add(i.id));
+      else state.selectedIds.clear();
+      updateBatchBar();
+      renderList();
+    }
+
+    function clearSelection() {
+      state.selectedIds.clear();
+      document.getElementById("selectAllCheckbox").checked = false;
+      updateBatchBar();
+      renderList();
+    }
+
+    function updateBatchBar() {
+      const bar = document.getElementById("batchBar");
+      const count = state.selectedIds.size;
+      if (count > 0) {
+        bar.classList.add("open");
+        document.getElementById("batchCountText").textContent = `${count} selecionada${count > 1 ? 's' : ''}`;
+      } else {
+        bar.classList.remove("open");
+      }
+    }
+
+    async function applyBatchStage() {
+      const st = document.getElementById("batchStageSelect").value;
+      if (!st || state.selectedIds.size === 0) return;
+      const ids = Array.from(state.selectedIds);
+      await fetch("/api/candidaturas/batch-stage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids, status_andamento: st })
+      });
+      clearSelection();
+      document.getElementById("batchStageSelect").value = "";
+      showToast(`${ids.length} candidaturas movidas para ${st}`);
+      await loadAll();
+    }
+
+    /* Drawer Lateral (540px, Autosave, Navegação por Teclado) */
+    async function openDrawer(id, initialTab = null) {
+      state.activeDrawerId = id;
+      if (initialTab) state.activeDrawerTab = initialTab;
+      document.getElementById("drawerBackdrop").classList.add("open");
+      document.getElementById("drawerPanel").classList.add("open");
+      renderList();
+      refreshDrawerHeader();
+      await loadDrawerEvents(id);
+      renderDrawerBody();
+      lucide.createIcons();
+    }
+
+    function closeDrawer() {
+      state.activeDrawerId = null;
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      document.getElementById("drawerPanel").classList.remove("open");
+      renderList();
+    }
+
+    function navigateDrawer(direction) {
+      const list = getFilteredList();
+      if (!list.length || !state.activeDrawerId) return;
+      const idx = list.findIndex(i => i.id === state.activeDrawerId);
+      if (idx === -1) return;
+      const nextIdx = (idx + direction + list.length) % list.length;
+      openDrawer(list[nextIdx].id);
+    }
+
+    function refreshDrawerHeader() {
+      const item = state.items.find(i => i.id === state.activeDrawerId);
+      if (!item) return;
+
+      document.getElementById("drawerCompany").textContent = item.empresa;
+      document.getElementById("drawerRole").textContent = `${item.cargo} · ${item.plataforma || "Direto"}`;
+
+      const sel = document.getElementById("drawerStageSelect");
+      sel.innerHTML = STAGES.map(s => `<option value="${s}" ${item.status_andamento === s ? 'selected' : ''}>${s}</option>`).join("");
+
+      const linksWrap = document.getElementById("drawerQuickLinks");
+      linksWrap.innerHTML = `
+        ${item.link_vaga ? `<a href="${item.link_vaga}" target="_blank" class="btn" style="height:26px;font-size:12px;"><i data-lucide="external-link" style="width:13px;height:13px;"></i> Vaga</a>` : ''}
+        ${item.arquivo_curriculo ? `<a href="/api/files/pdf/${encodeURIComponent(item.arquivo_curriculo)}" target="_blank" class="btn" style="height:26px;font-size:12px;"><i data-lucide="file-text" style="width:13px;height:13px;"></i> Currículo PDF</a>` : ''}
+        ${item.arquivo_carta ? `<a href="/api/files/pdf/${encodeURIComponent(item.arquivo_carta)}" target="_blank" class="btn" style="height:26px;font-size:12px;"><i data-lucide="mail" style="width:13px;height:13px;"></i> Carta PDF</a>` : ''}
+        ${item.proxima_acao?.link ? `<a href="${item.proxima_acao.link}" target="_blank" class="btn btn-primary" style="height:26px;font-size:12px;">${item.proxima_acao.texto} <i data-lucide="arrow-up-right" style="width:13px;height:13px;"></i></a>` : ''}
+        ${item.status_andamento === "Teste / Case" && !item.teste_entregue ? `<button class="btn" style="height:26px;font-size:12px;" onclick="marcarTesteEntregue(${item.id}, true)"><i data-lucide="check" style="width:13px;height:13px;"></i> Marcar teste como entregue</button>` : ''}
+        ${item.teste_entregue ? `
+          <span class="delivered-note" style="font-size:12px;"><i data-lucide="circle-check" style="width:14px;height:14px;"></i> Teste entregue em ${item.teste_entregue_br} · aguardando ${item.dias_aguardando ? 'há ' + formatDias(item.dias_aguardando) : 'desde hoje'}</span>
+          <button class="btn" style="height:26px;font-size:12px;" onclick="marcarTesteEntregue(${item.id}, false)" title="Use se a empresa pedir uma nova etapa de teste">Marcar como pendente</button>
+        ` : ''}
+      `;
+
+      document.querySelectorAll(".drawer-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-dtab") === state.activeDrawerTab);
+      });
+    }
+
+    function setDrawerTab(tab) {
+      state.activeDrawerTab = tab;
+      refreshDrawerHeader();
+      renderDrawerBody();
+      lucide.createIcons();
+    }
+
+    async function loadDrawerEvents(id) {
+      const res = await fetch(`/api/candidaturas/${id}/eventos`);
+      state.drawerEvents = await res.json();
+    }
+
+    async function autoSaveField(field, value) {
+      if (!state.activeDrawerId) return;
+      const indicator = document.getElementById("drawerSaveState");
+      indicator.textContent = "Salvando...";
+      await patchItemOptimistic(state.activeDrawerId, { [field]: value }, false);
+      indicator.textContent = "Salvo";
+      setTimeout(() => {
+        if (indicator.textContent === "Salvo") indicator.textContent = "";
+      }, 2000);
+    }
+
+    async function renderDrawerBody() {
+      const body = document.getElementById("drawerBody");
+      const item = state.items.find(i => i.id === state.activeDrawerId);
+      if (!item) return;
+
+      if (state.activeDrawerTab === "timeline") {
+        body.innerHTML = `
+          <div style="display:flex;gap:8px;margin-bottom:18px;">
+            <input
+              id="newTimelineNote"
+              type="text"
+              class="field-input"
+              style="flex:1;"
+              placeholder="Registrar anotação ou atualização na linha do tempo..."
+              onkeydown="if(event.key==='Enter') addTimelineNote()"
+            />
+            <button class="btn btn-primary" style="height:34px;" onclick="addTimelineNote()">Registrar</button>
+          </div>
+          <div class="timeline">
+            ${state.drawerEvents.map(ev => `
+              <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-meta tabular" title="${escapeHtml(ev.data_evento)}">${formatEventDate(ev.data_evento)} · ${EVENT_LABELS[ev.tipo_evento] || escapeHtml(ev.tipo_evento)}</div>
+                <div class="timeline-text">${escapeHtml(cleanEventText(ev.descricao))}</div>
+              </div>
+            `).join("") || `<div style="color:var(--text-muted);font-size:13px;">Nenhum evento registrado ainda.</div>`}
+          </div>
+        `;
+      } else if (state.activeDrawerTab === "resumo") {
+        body.innerHTML = `
+          <div class="field-grid">
+            <div class="field-group">
+              <label class="field-label">Data de envio (${item.data_candidatura_br})</label>
+              <input type="date" class="field-input" value="${item.data_candidatura || ''}" onchange="autoSaveField('data_candidatura', this.value)" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Data do 1º retorno (${item.data_resposta_br})</label>
+              <input type="date" class="field-input" value="${item.data_resposta || ''}" onchange="autoSaveField('data_resposta', this.value)" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Canal de contato</label>
+              <select class="field-input" onchange="autoSaveField('canal_resposta', this.value)">
+                ${["Não informado", "E-mail", "WhatsApp", "LinkedIn", "Telefone", "Plataforma ATS"].map(c => `<option value="${c}" ${item.canal_resposta === c ? 'selected' : ''}>${c}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Recrutador(a) / Contato</label>
+              <input type="text" class="field-input" value="${item.contato_recrutador || ''}" placeholder="Nome ou e-mail" onchange="autoSaveField('contato_recrutador', this.value)" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Pretensão salarial / Modelo</label>
+              <input type="text" class="field-input" value="${item.pretensao_salarial || ''}" placeholder="Ex.: R$ 15.000 CLT / PJ" onchange="autoSaveField('pretensao_salarial', this.value)" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Nota ATS do currículo</label>
+              <input type="text" class="field-input tabular" value="${formatAts(item.nota_ats)}" disabled />
+            </div>
+            <div class="field-group full">
+              <label class="field-label">Link direto da próxima etapa (teste / formulário)</label>
+              <input type="url" class="field-input" value="${item.link_acao || ''}" placeholder="https://..." onchange="autoSaveField('link_acao', this.value)" />
+            </div>
+            <div class="field-group full">
+              <label class="field-label">Foco do currículo e observações</label>
+              <textarea rows="4" class="field-input" onchange="autoSaveField('observacoes', this.value)">${item.observacoes || ''}</textarea>
+            </div>
+          </div>
+        `;
+      } else if (state.activeDrawerTab === "entrevistas") {
+        const tipos = [
+          "Nenhuma",
+          "Pessoa (RH / Recrutador)",
+          "Pessoa (Técnica / Gestor)",
+          "IA (Entrevista Automatizada / Bot)",
+          "Mista (IA + Pessoa)"
+        ];
+        body.innerHTML = `
+          <div class="field-grid">
+            <div class="field-group">
+              <label class="field-label">Modalidade da entrevista</label>
+              <select class="field-input" onchange="autoSaveField('tipo_entrevista', this.value)">
+                ${tipos.map(t => `<option value="${t}" ${(item.tipo_entrevista || 'Nenhuma') === t ? 'selected' : ''}>${t}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Data da entrevista (${item.data_entrevista_br})</label>
+              <input type="date" class="field-input" value="${item.data_entrevista || ''}" onchange="autoSaveField('data_entrevista', this.value)" />
+            </div>
+            <div class="field-group full">
+              <label class="field-label">Diário de entrevista (perguntas feitas pela pessoa ou IA, casos técnicos, combinados)</label>
+              <textarea
+                rows="9"
+                class="field-input"
+                placeholder="Registre aqui as perguntas feitas na entrevista, pontos fortes destacados e próximos passos..."
+                onchange="autoSaveField('anotacoes_entrevista', this.value)"
+              >${item.anotacoes_entrevista || ''}</textarea>
+            </div>
+          </div>
+        `;
+      } else if (state.activeDrawerTab === "documentos") {
+        if (!item.has_interview_prep && !item.has_rating_report) {
+          body.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">Esta candidatura foi adicionada externamente e não possui guia Markdown anexado.</div>`;
+          return;
+        }
+        body.innerHTML = `
+          <div style="display:flex;gap:8px;margin-bottom:14px;">
+            ${item.has_interview_prep ? `<button class="btn" onclick="loadMarkdownIntoDrawer(${item.id}, 'interview_prep')">Guia de Entrevista</button>` : ''}
+            ${item.has_rating_report ? `<button class="btn" onclick="loadMarkdownIntoDrawer(${item.id}, 'rating_report')">Avaliação ATS</button>` : ''}
+            ${item.has_coverage_review ? `<button class="btn" onclick="loadMarkdownIntoDrawer(${item.id}, 'coverage_review')">Cobertura da Vaga</button>` : ''}
+          </div>
+          <div id="drawerMarkdownContainer" class="md-viewer">Carregando documento...</div>
+        `;
+        await loadMarkdownIntoDrawer(item.id, item.has_interview_prep ? "interview_prep" : "rating_report");
+      }
+    }
+
+    async function loadMarkdownIntoDrawer(id, docType) {
+      const container = document.getElementById("drawerMarkdownContainer");
+      if (!container) return;
+      const res = await fetch(`/api/files/doc/${id}/${docType}`);
+      if (!res.ok) {
+        container.textContent = "Documento não disponível.";
+        return;
+      }
+      const data = await res.json();
+      container.innerHTML = marked.parse(data.content || "");
+    }
+
+    async function addTimelineNote() {
+      const input = document.getElementById("newTimelineNote");
+      const desc = (input?.value || "").trim();
+      if (!desc || !state.activeDrawerId) return;
+      await fetch(`/api/candidaturas/${state.activeDrawerId}/eventos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tipo_evento: "NOTA", descricao: desc })
+      });
+      input.value = "";
+      await loadDrawerEvents(state.activeDrawerId);
+      renderDrawerBody();
+    }
+
+    /* Sincronização Gmail e Tracker */
+    async function syncGmail() {
+      closeAllDropdowns();
+      document.getElementById("syncStatusText").textContent = "Verificando Gmail...";
+      try {
+        const res = await fetch("/api/sync-gmail", { method: "POST" });
+        const data = await res.json();
+        await loadAll();
+        document.getElementById("syncStatusText").textContent = "Atualizado agora";
+        showToast(data.matched_emails > 0 ? `${data.matched_emails} novos e-mails vinculados` : "Gmail em dia");
+      } catch (e) {
+        document.getElementById("syncStatusText").textContent = "Erro ao verificar Gmail";
+      }
+    }
+
+    async function syncTracker() {
+      closeAllDropdowns();
+      const res = await fetch("/api/sync", { method: "POST" });
+      const data = await res.json();
+      await loadAll();
+      showToast(data.imported > 0 ? `${data.imported} novas vagas importadas` : "Lista sincronizada");
+    }
+
+    /* Nova Candidatura Modal */
+    function openNewModal() {
+      document.getElementById("newEmpresa").value = "";
+      document.getElementById("newCargo").value = "";
+      document.getElementById("newData").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("newLink").value = "";
+      document.getElementById("newObs").value = "";
+      document.getElementById("newModalBackdrop").classList.add("open");
+      setTimeout(() => document.getElementById("newEmpresa").focus(), 50);
+    }
+
+    function closeNewModal() {
+      document.getElementById("newModalBackdrop").classList.remove("open");
+    }
+
+    async function createNewApplication() {
+      const empresa = document.getElementById("newEmpresa").value.trim();
+      const cargo = document.getElementById("newCargo").value.trim();
+      if (!empresa || !cargo) {
+        showToast("Informe a empresa e o cargo");
+        return;
+      }
+      await fetch("/api/candidaturas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          empresa,
+          cargo,
+          status_andamento: document.getElementById("newStage").value,
+          data_candidatura: document.getElementById("newData").value,
+          link_vaga: document.getElementById("newLink").value.trim(),
+          observacoes: document.getElementById("newObs").value.trim()
+        })
+      });
+      closeNewModal();
+      showToast("Candidatura adicionada");
+      await loadAll();
+    }
+
+    /* Dropdowns & Atalhos de Teclado (N, /, Esc, Setas) */
+    function toggleDropdown(id) {
+      const el = document.getElementById(id);
+      const wasOpen = el.classList.contains("open");
+      closeAllDropdowns();
+      if (!wasOpen) el.classList.add("open");
+    }
+
+    function closeAllDropdowns() {
+      document.querySelectorAll(".dropdown-menu").forEach(m => m.classList.remove("open"));
+    }
+
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".dropdown-wrap")) closeAllDropdowns();
+    });
+
+    document.addEventListener("keydown", e => {
+      const tag = (e.target.tagName || "").toLowerCase();
+      const isTyping = tag === "input" || tag === "textarea" || tag === "select";
+
+      if (e.key === "Escape") {
+        closeAllDropdowns();
+        if (document.getElementById("newModalBackdrop").classList.contains("open")) {
+          closeNewModal();
+        } else if (state.activeDrawerId) {
+          closeDrawer();
+        }
+        return;
+      }
+
+      if (isTyping) return;
+
+      if (e.key === "n" || e.key === "N") {
+        e.preventDefault();
+        openNewModal();
+      } else if (e.key === "/") {
+        e.preventDefault();
+        document.getElementById("searchInput").focus();
+      } else if (e.key === "ArrowDown" && state.activeDrawerId) {
+        e.preventDefault();
+        navigateDrawer(1);
+      } else if (e.key === "ArrowUp" && state.activeDrawerId) {
+        e.preventDefault();
+        navigateDrawer(-1);
+      }
+    });
+
+    initTheme();
+    loadAll();
+  </script>
+</body>
+</html>

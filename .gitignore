@@ -19,6 +19,11 @@ outputs/*
 !input/.gitkeep
 !data/.gitkeep
 !outputs/.gitkeep
+meu-emprego-novo-pipeline/privado/
+*.db
+*.sqlite
+*.sqlite3
+*.bak
 
 # --- GitHub template ---
 # Byte-compiled / optimized / DLL files

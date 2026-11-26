@@ -103,7 +103,19 @@ def generate_latex_resume(json_data):
     latex_content += r"\hspace{10pt} & Phone: " + escape_latex(json_data['basics']['phone']) + r"\\"
 
     latex_content += r"""\end{tabular*}
+"""
 
+    if json_data['basics'].get('label'):
+        latex_content += r"\vspace{2pt}\noindent\textit{" + escape_latex(json_data['basics']['label']) + r"}\vspace{2pt}" + "\n"
+
+    if json_data['basics'].get('summary'):
+        latex_content += r"""
+%-----------SUMMARY-----------------
+\section{Resumo Profissional}
+\small{""" + escape_latex(json_data['basics']['summary']) + r"""}\vspace{-2pt}
+"""
+
+    latex_content += r"""
 %-----------SKILLS-----------------
 \section{Skills}
 \resumeSubHeadingListStart
@@ -181,14 +193,14 @@ def render_resume(json_file_path, output_file_path):
     output_file_path (str): The path where the LaTeX file will be saved.
     """
     # Load JSON data
-    with open(json_file_path, 'r') as json_file:
+    with open(json_file_path, 'r', encoding='utf-8') as json_file:
         resume_data = json.load(json_file)
 
     # Generate LaTeX content
     latex_content = generate_latex_resume(resume_data)
 
     # Write LaTeX content to file
-    with open(output_file_path, 'w') as latex_file:
+    with open(output_file_path, 'w', encoding='utf-8') as latex_file:
         latex_file.write(latex_content)
 
     print(f"LaTeX resume has been generated and saved to {output_file_path}")
